@@ -64,3 +64,8 @@ Requires Python 3.9+ (standard library only):
 python code/verify.py
 python code/typical_scale.py --draws 12000 32 128 512
 ```
+
+## License
+
+- **Lean 4 formalization and verification code (`lean/`, `code/`):** Licensed under the [Apache License 2.0](LICENSE).
+- **Manuscripts (`manuscripts/`):** Licensed under the [Creative Commons Attribution 4.0 International (CC BY 4.0)](manuscripts/LICENSE) license.
