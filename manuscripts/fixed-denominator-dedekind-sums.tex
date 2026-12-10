@@ -1,0 +1,1467 @@
+% !TeX program = pdflatex
+\documentclass[a4paper,11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[a4paper,textwidth=153mm,top=24mm,bottom=25mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Cauchy law for Dedekind sums at a fixed denominator},
+  pdfsubject={Continued fractions, extreme values, and lattice quadrature},
+  pdfkeywords={Dedekind sums, continued fractions, Cauchy law, Poisson law, Zaremba conjecture, lattice rules}}
+\setcounter{secnumdepth}{2}
+\numberwithin{equation}{section}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{plain}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\Pois}{Pois}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Pq}{\mathbb P_q}
+\newcommand{\Eq}{\mathbb E_q}
+\newcommand{\Uq}{\mathcal U_q}
+\newcommand{\SL}{\mathrm{SL}_2}
+\newcommand{\PSL}{\mathrm{PSL}_2}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\source}[2]{\href{#1}{#2}}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+
+\begin{document}
+\title[Dedekind sums at a fixed denominator]{A Cauchy law for Dedekind sums\\at a fixed denominator}
+\date{December 2026}
+\subjclass[2020]{Primary 11F20, 11K50. Secondary 11B30, 11K38, 65C05.}
+\keywords{Dedekind sums, continued fractions, Cauchy distribution, Poisson limit,
+partial quotients, lattice quadrature}
+\begin{abstract}
+Fix a denominator \(q\) and choose \(a\) uniformly among its reduced
+residues. We prove that \(2\pi s(a,q)/\log q\) converges in distribution
+to a standard Cauchy variable along every sequence \(q\to\infty\).
+Reading the continued fraction of \(a/q\) from both ends gives
+independent Poisson limits for the large digits at odd and even
+positions. These digits enter the Dedekind sum with opposite signs.
+We also obtain the limiting Fr\'echet distribution of the largest digit
+and all factorial moments of the exceedance counts; in particular, every
+denominator \(q\ge2\) admits at least \(\varphi(q)/(1+\log q)\) reduced
+numerators whose canonical partial quotients are all bounded by a single
+sequence \(o(\log q)\). For a midpoint lattice rule applied to a product
+payoff with discount factor \(d\), the median absolute error is
+asymptotic to \(d\log q/(2\pi q)\). All main results are formalized in
+Lean~4.
+\end{abstract}
+
+\maketitle
+\markboth{Fixed-denominator Dedekind sums}{Fixed-denominator Dedekind sums}
+
+\section{Introduction}\label{sec:intro}
+For an integer \(q\ge2\), take the grid of points \(j/q\) with \(1\le j<q\).
+Multiplication by any \(a\) coprime to \(q\) permutes the grid modulo one.
+Pair each point with its image. The Dedekind sum measures their alignment
+by summing the centered products
+\[
+ s(a,q)=\sum_{j=1}^{q-1}
+ \left(\frac jq-\frac12\right)
+ \left(\left\{\frac{aj}{q}\right\}-\frac12\right).
+\]
+Here \(\{x\}\) denotes the fractional part of \(x\).
+For \(a=1\) the grids coincide and \(s(1,q)=(q-1)(q-2)/(12q)\).
+For \(a=q-1\) the second grid runs backwards and the sum changes sign.
+How large is the sum for a typical permutation of this arithmetic form?
+
+To sample a numerator, give equal weight to the
+\(\varphi(q)\) elements of \(\Uq=\{1\le a<q:\gcd(a,q)=1\}\).
+Write \(\Pq,\Eq\) for this probability and expectation, and \(L=\log q\),
+with the natural logarithm. As \(q\) grows, the fraction of numerators for which
+\[
+                 |s(a,q)|\le \frac{\log q}{2\pi}
+\]
+tends to one half. More generally, if \(X_q=2\pi s(a,q)/L\), the limiting
+proportion with \(|X_q|\le c\) is \(2\arctan(c)/\pi\) for every \(c>0\).
+Each row of Table~\ref{tab:sample} counts numerators at a single
+denominator. At \(q=7^6\), for example, \(56{,}864\) of \(100{,}842\)
+numerators lie inside the central interval \([-1,1]\).
+
+\begin{table}[ht]
+\centering
+\caption{Proportion of reduced numerators with \(\lvert X_q\rvert\le c\).
+The finite rows use \eqref{eq:bhk} for every reduced numerator.
+Values are rounded to three decimals.}
+\label{tab:sample}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Denominator & Numerators & \(c=1/2\) & \(c=1\) & \(c=2\) \\
+\midrule
+\(7^2\) & \(42\)       & 0.381 & 0.571 & 0.857 \\
+\(7^4\) & \(2{,}058\)  & 0.369 & 0.597 & 0.776 \\
+\(7^6\) & \(100{,}842\)& 0.340 & 0.564 & 0.765 \\
+\midrule
+\multicolumn{2}{@{}l}{Standard Cauchy limit} & 0.295 & 0.500 & 0.705 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The link with continued fractions is an identity for \(12s(a,q)\).
+If \(a/q=[0;b_1,\ldots,b_r]\), its value differs from
+\(b_1-b_2+b_3-\cdots+(-1)^{r-1}b_r\) by a bounded term. A large digit
+can therefore move the sum in either direction, according to its position.
+We first count these digits with their signs and then estimate how much
+of the signed sum is left when they are removed.
+
+\subsection{Statement of the limit laws}
+Use the canonical continued fraction, so that its last digit \(b_r\) is at
+least two. Mark \(b_1,b_3,\ldots\) with \(+\) and \(b_2,b_4,\ldots\)
+with \(-\). For \(x>0\) write \(C_q(x)=\#\{j:b_j>xL\}\) and
+\(M(a/q)=\max_{1\le j\le r}b_j\). Set \(\beta=12/\pi^2\).
+
+\begin{theorem}[Fixed-denominator limit laws]\label{th:typical}
+Let \(q\) tend to infinity along any sequence of integers.
+
+\smallskip\noindent\textit{(i) The signed sum.}
+For every real \(t\),
+\begin{equation}\label{eq:cauchy}
+ \Pq(X_q\le t)\longrightarrow \frac12+\frac1\pi\arctan t .
+\end{equation}
+
+\noindent\textit{(ii) The large digits, with their signs.}
+Take any finite family of pairwise disjoint marked intervals
+\(\{e_i\}\times(u_i,v_i]\), where \(e_i\in\{+,-\}\) and
+\(0<u_i<v_i\le\infty\). Let \(N_i\) count the digits with mark \(e_i\)
+for which \(u_i<b_j/L\le v_i\). For any integers \(k_i\ge0\),
+\begin{equation}\label{eq:marked}
+ \Pq(N_i=k_i\text{ for all }i)\longrightarrow
+ \prod_i e^{-\lambda_i}\frac{\lambda_i^{k_i}}{k_i!},
+ \qquad
+ \lambda_i=\frac{\beta}{2}\left(\frac1{u_i}-\frac1{v_i}\right),
+\end{equation}
+with \(1/\infty=0\).
+
+\smallskip\noindent\textit{(iii) Exceedances and the largest digit.}
+For each \(x>0\) and each fixed integer \(k\ge0\),
+\[
+ C_q(x)\ \Rightarrow\ \Pois(\beta/x),\qquad
+ \Eq[(C_q(x))_k]\longrightarrow(\beta/x)^k,\qquad
+ \Pq(M(a/q)\le xL)\longrightarrow e^{-\beta/x}.
+\]
+Here \((n)_k=n(n-1)\cdots(n-k+1)\), with \((n)_0=1\).
+\end{theorem}
+
+For example, on the interval \((x,\infty)\), each parity contributes
+a Poisson count with mean \(6/(\pi^2 x)\). Adding the counts gives the
+law of \(C_q(x)\). The largest digit is at most \(xL\) exactly when the
+count is zero, which gives its Fr\'echet law. Because \(e^{-\beta/x}>0\)
+is strictly positive for every fixed \(x>0\), evaluating the lower tail of
+\(M(a/q)\) along a slowly shrinking threshold yields a universal
+improvement on the logarithmic Korobov--Zaremba bound across all
+denominators.
+
+\begin{corollary}[Sublogarithmic partial quotients at every denominator]\label{cor:sublog}
+There exists a sequence of positive integers \(T(q)\) satisfying
+\(T(q)\to\infty\) and \(T(q)/\log q\to0\) as \(q\to\infty\) such that,
+for every integer \(q\ge2\),
+\[
+ \#\{a\in\Uq:M(a/q)\le T(q)\}\ \ge\ \frac{\varphi(q)}{1+\log q}.
+\]
+In particular, for every fixed \(\varepsilon>0\), at least
+\(q^{1-\varepsilon}\) reduced numerators satisfy \(M(a/q)\le T(q)\) for
+all sufficiently large \(q\).
+\end{corollary}
+
+The factorial moments in Theorem~\ref{th:typical}(iii) require an
+additional estimate to control numerators with many large digits.
+To recover the signed sum in~(i) we need a different estimate, for the
+cancellation among the small digits.
+
+\subsection{Relation to earlier work}
+Sampling all reduced fractions with denominator up to a bound gives a
+Cauchy law for Dedekind sums. Vardi proved this result, and Bettin and
+Drappeau gave a dynamical proof \cite{Vardi,BD}. For the same sampling
+scheme Hensley proved the largest-digit law and predicted the Poisson
+probabilities for the exceedance counts \cite[pp.~237--238]{Hensley}.
+
+For a prescribed denominator, Aistleitner, Borda and Hauke proved
+tail bounds for the largest digit and the Dedekind sum, as well as an
+asymptotic formula for the mean exceedance count. They explicitly raised
+the question of whether the extra averaging over denominators can be
+removed from Hensley's largest-digit law and Vardi's Cauchy law, and
+whether such limit laws would hold universally without arithmetic
+restrictions on \(q\) \cite[discussions after Theorems~3 and~6]{ABH}.
+Theorem~\ref{th:typical} answers both questions in the affirmative.
+David, Kim, Mor and Shapira obtained quantitative estimates for fixed
+digit patterns and continued-fraction length at a fixed denominator
+\cite{DKMS}.
+
+Regarding small maximal partial quotients for all denominators, Korobov
+\cite{Korobov} for prime \(q\) and Zaremba \cite{Zaremba} for composite
+\(q\) proved the existence of \(a\in\Uq\) with \(M(a/q)\ll\log q\).
+Cusick \cite{Cusick} gave the bound \(3\log q\), and Aistleitner, Borda
+and Hauke \cite[Corollary~4]{ABH} improved the universal constant to
+\((12/\pi^2)\log q+O((\log\log q)^3)\). Moshchevitin, Murphy and
+Shkredov \cite{MMS} obtained \(O(\log q/\log\log q)\) when \(q\) has a
+sufficiently large prime factor, whereas Zaremba's conjecture predicts an
+absolute bound (established for a density-one set of denominators by
+Bourgain and Kontorovich \cite{BK}, and for powers of small primes by
+Niederreiter \cite{Niederreiter} and Shulga \cite{Shulga}).
+Corollary~\ref{cor:sublog} gives \(M(a/q)=o(\log q)\) along \emph{every}
+denominator sequence simultaneously, with high multiplicity, though
+pointwise convergence of the distribution function does not by itself
+furnish an explicit rate for \(T(q)/\log q\).
+
+The research note of \texttt{bramble\_trace} proves an unmarked Poisson
+law for large digits and the same largest-digit law when the largest
+prime factor \(P^+(q)\) satisfies \(\log P^+(q)/\log q\to1\). It marks a
+digit by the logarithmic size of the preceding convergent denominator
+\cite[Theorem~2 and Corollary~8]{Dominant}. We use its idea of reading
+the expansion from both ends. Here a digit's mark records its sign in
+the alternating sum, and our arithmetic decorrelation holds along every
+denominator sequence, including pure prime powers such as \(q=7^m\) and
+smooth moduli such as primorials and factorials.
+
+At a single denominator the two ends of the expansion determine one
+another through a modular inverse. Sections~\ref{sec:ends}
+and~\ref{sec:poisson} show how their large digits nevertheless acquire
+independent Poisson laws, and deduce Corollary~\ref{cor:sublog}. In
+Section~\ref{sec:cauchy} the two signs turn the digit intensity
+\(dy/y^2\) into a characteristic exponent proportional to \(-|t|\),
+giving the Cauchy law. Section~\ref{sec:pricing} identifies the same sum
+inside a quadrature error. Appendix~\ref{app:inverse} gives a complete,
+self-contained finite-group proof of the all-modulus \(\ell^2\)-flattening
+and spectral decay estimate for the short-translation walk on
+\(\SL(\Z/q\Z)\), and Appendix~\ref{app:formal} documents the Lean~4
+formalization.
+
+\section{Reading a continued fraction from its two ends}\label{sec:ends}
+The Euclidean algorithm produces a finite list of digits, and its last
+convergent has denominator exactly \(q\). This constraint couples the
+digits. We stop the computation before it reaches \(q\), and make a
+second pass starting at the other end. The comparison with two independent
+real numbers will be valid for these two pieces.
+
+\begin{samepage}
+For a word \(w\) of positive digits let \(K(w)\) be its continuant,
+the denominator of \([0;w]\), with \(K(\varnothing)=1\). The recurrence
+starts with \((v,u)=(1,0)\) and sends \((v,u)\) to \((bv+u,v)\) on
+appending a digit \(b\).
+\par\end{samepage}
+Fix \(0<\alpha<1/2\) and put
+\(R=\lfloor q^\alpha\rfloor\). The stopped word \(W_R\) is the longest
+initial string whose denominator is at most \(R\). Its first omitted
+digit is the one that crosses \(R\).
+
+Which real numbers have a given stopped word? If that word ends with
+denominators \((v,u)\), the next digit must be at least
+\(m=\lfloor(R-u)/v\rfloor+1\). Its continued-fraction tail therefore
+lies between \(0\) and \(1/m\). Applying the inverse branch for the word
+gives a single interval of length
+\begin{equation}\label{eq:stopped-length}
+ \frac{1}{v(mv+u)}\ \ge\ \frac{1}{2R^2}.
+\end{equation}
+Indeed \(v\le R\) and \(R<mv+u\le R+v\). These intervals partition
+\((0,1)\) up to endpoints. Their endpoints have denominator at most
+\(2R\), so a reduced fraction of denominator \(q>2R\) lies in exactly
+one interval. There are \(O(R^2)\) possible stopped words.
+
+For the moment, take \(a\) from the half-sample
+\(\mathcal H_q=\{a\in\Uq:2a<q\}\), where \(q>2\).
+Both the first and last digits are then at least two, so we can reverse
+the word without changing its canonical form. If \(\bar a\) is the
+multiplicative inverse of \(a\), taken in \([1,q-1]\), the determinant
+identity for consecutive convergents gives
+\begin{equation}\label{eq:reversal}
+ a^*=q_{r-1}=\min(\bar a,q-\bar a),\qquad
+ a q_{r-1}\equiv(-1)^{r-1}\pmod q.
+\end{equation}
+Here \(q_j=K(b_1,\ldots,b_j)\) and \(q_{r-1}<q/2\). Transposing the
+product of the symmetric digit matrices gives
+\([0;b_r,\ldots,b_1]=a^*/q\). The map \(a\mapsto a^*\) permutes
+\(\mathcal H_q\). Put \(\sigma=(-1)^{r-1}\). A right-hand digit in reverse
+position \(j\) has original sign \(\sigma(-1)^{j-1}\). Thus the inverse
+specifies both the far end and the correction to its parity.
+For example, \(2/7=[0;3,2]\) reverses to \(3/7=[0;2,3]\).
+The inverse of \(2\bmod 7\) is \(4\), so \(a^*=7-4=3\) and
+\(\sigma=-1\). The digit \(2\) appears first when read from the right,
+but it contributes \(-2\) to the original alternating sum.
+
+The two stopped pieces have no digit in common. To see this, write a word
+as \(P,b,D\), put \(v=K(P)\), \(w=K(D)\), and let \(v',w'\) be their
+preceding denominators when read towards \(b\) from the corresponding ends.
+Matrix multiplication gives \(q=bvw+v'w+vw'\).
+If both pieces contained \(b\), then
+\[
+ q\le (bv+v')(bw+w')\le R^2<q .
+\]
+It remains possible for both pieces to miss a digit. We first find the
+law at one end and then bound the probability of missing a large digit
+in Section~\ref{sec:poisson}.
+
+\subsection{The rate of large digits at one end}
+Let \(\nu(dx)=dx/((1+x)\log 2)\) be the invariant probability of the
+Gauss map \(F(x)=\{1/x\}\). The first digit \(b(x)=\lfloor 1/x\rfloor\)
+satisfies \(\nu(b\ge n)=\log(1+1/n)/\log2\). In particular, if
+\(I=(u,v]\) with \(0<u<v\le\infty\), then
+\begin{equation}\label{eq:gauss-tail}
+ L\,\nu(b/L\in I)\longrightarrow
+ \frac{1}{\log2}\left(\frac1u-\frac1v\right).
+\end{equation}
+The invariant mean of \(-\log x\) is
+\(\chi=\pi^2/(12\log2)\). Indeed integration against \(\nu\) gives the
+alternating sum of the reciprocal squares, divided by \(\log2\).
+L\'evy's theorem gives \(\log q_j/j\to\chi\) almost everywhere
+\cite{Levy}. A prefix stopped at \(q^\alpha\) therefore contains
+approximately \(\alpha L/\chi\) digits. There are thus order \(L\)
+opportunities to see a digit whose individual probability is of order
+\(1/L\). Their product gives a finite mean. The next lemma shows why
+the corresponding counts are Poisson.
+
+\begin{lemma}[One stopped end]\label{lem:side}
+Under normalized Lebesgue measure on \((0,1/2)\), the marked counts of
+Theorem~\ref{th:typical}, restricted to \(W_R\), converge jointly to
+independent Poisson variables with means \(\alpha\lambda_i\).
+\end{lemma}
+\begin{proof}
+First take \(n=\lfloor\alpha L/\chi\rfloor\) digits under \(\nu\).
+Conditioning on a finite prefix leaves a tail density bounded by an
+absolute constant. This follows from the inverse-branch derivative,
+proportional to \((v+ux)^{-2}\) with \(0\le u\le v\). Each specified
+large-digit hit thus has conditional probability \(O(1/L)\), uniformly
+in the past. Expand a mixed factorial moment of total order \(h\) as a
+sum over distinct positions. Among its \(O_h(L^h)\) tuples, those with
+two positions within \(g=\lceil\log L\rceil\) of each other contribute
+\(O_h(g/L)\). At the remaining positions the exponential
+\(\psi\)-mixing inequality for Gauss digits factors the probabilities
+with relative error \(O_h(\theta^{g-1})\) for some \(0<\theta<1\)
+\cite[eq.~(1.7)]{GKR}. Each parity provides \(n/2+O(1)\) positions.
+Equation~\eqref{eq:gauss-tail} gives the rate
+\(\alpha/(2\chi\log2)=\alpha\beta/2\) per parity.
+The mixed factorial moments consequently give the asserted Poisson laws.
+The conditional hit bound also gives bounded exponential moments for the
+number of hits in \(O(L)\) positions, which justifies moment determination.
+
+The half-interval Lebesgue law has a bounded density relative to \(\nu\).
+Approximate this density in \(L^1(\nu)\) by one depending on finitely many
+digits and discard an even number of initial digits tending to infinity
+and \(o(L)\). The discarded segment contains a hit with probability
+\(o(1)\), and mixing removes the effect of the approximating density.
+Finally, for fixed \(\xi>0\), the stopping time lies between
+\(\lfloor(\alpha/\chi-\xi)L\rfloor\) and
+\(\lceil(\alpha/\chi+\xi)L\rceil\) with probability tending to one.
+The probability of a hit in the difference window is \(O(\xi)\).
+Letting \(\xi\downarrow0\) proves the stopped assertion.
+\end{proof}
+
+\subsection{How much dependence does the common denominator impose?}
+Under the half-sample measure, the first digit string comes from \(a/q\)
+and the second from \(a^*/q\). Each determines the other if the whole
+fraction is known. The following lemma quantifies how much dependence
+is still visible after we stop at \(R\).
+
+Write \(\mathbb E_H\) for normalized Lebesgue integration over
+\((0,1/2)\) and \(\mathbb E_{q,H}\) for the uniform average on
+\(\mathcal H_q\). For the marked intervals in Theorem~\ref{th:typical}
+and numbers \(0\le z_i\le1\), put \(f(w)=\prod_i z_i^{N_i(w)}\),
+where \(0^0=1\). Averaging \(f\) gives the joint probability generating
+function of the counts. A second function \(g\) may use different
+intervals and parameters.
+
+\begin{lemma}[Independence of the stopped ends]\label{lem:ends}
+For fixed \(\alpha\), intervals and parameters as above, and either
+orientation \(s\in\{+1,-1\}\),
+\begin{align}
+ &\mathbb E_{q,H}\!\left[\ind_{\{\sigma=s\}}\,
+ f(W_R(a/q))\,g(W_R(a^*/q))\right] \notag\\
+ &\hspace{12mm}=
+ \tfrac12\,\mathbb E_H[f(W_R)]\,\mathbb E_H[g(W_R)]+o(1).
+ \label{eq:two}
+\end{align}
+\end{lemma}
+
+To see the content of the arithmetic estimate, take two unions \(A,B\)
+of stopped intervals, each restricted to \((0,1/2)\), and write
+\(|A|,|B|\) for their lengths. For either sign \(s\) the estimate is
+\begin{equation}\label{eq:rectangle}
+ \frac{1}{\varphi(q)}
+ \#\{a\in\Uq:a/q\in A,\ \{s\bar a/q\}\in B\}
+       = |A|\,|B|+o(1),
+\end{equation}
+uniformly over the choices of \(A,B\) at this fixed \(\alpha\).
+On the event counted on the left, \(\sigma=s\) and
+\(\{s\bar a/q\}=a^*/q\) by \eqref{eq:reversal}. Conditioning on the
+half-sample multiplies the probability by two. The main term becomes
+\(2|A|\,|B|=\tfrac12(2|A|)(2|B|)\), which explains the factor
+\(1/2\) in \eqref{eq:two}. A function \(0\le f\le1\) is the integral
+of the indicators of its superlevel sets. Applying this observation
+twice proves the lemma from \eqref{eq:rectangle}.
+
+Why does the product of lengths in \eqref{eq:rectangle} survive the
+arithmetic relation \(a\bar a\equiv1\bmod q\)? The boundary of each
+stopped event has only \(O(R^2)\) endpoints. Moving it by \(H\) grid
+steps can affect only \(O(HR^2)\) sites. Since \(R^2\le q^{2\alpha}\)
+and \(2\alpha<1\), we can average translations over a growing number
+of steps while changing a vanishing proportion of the sample.
+Appendix~\ref{app:inverse} proves the all-modulus spectral contraction
+for this short-translation operator and deduces \eqref{eq:rectangle}.
+
+\section{From the two ends to the whole word}\label{sec:poisson}
+Each stopped end contributes mean \(\alpha\lambda_i\) in marked
+interval \(i\), by Lemma~\ref{lem:side}. When \(\sigma=-1\) we must
+exchange odd and even on the right. The two limiting counts are
+independent and have the same rate in a given size interval, so this
+exchange preserves the joint law. Lemma~\ref{lem:ends} now gives a
+Poisson count of mean \(2\alpha\lambda_i\) for the two ends together.
+
+The target mean is \(\lambda_i\). To reach it, take \(q\to\infty\)
+first and then let \(\alpha\) increase to \(1/2\). Two questions about
+the intervening digits require different bounds. For the distribution
+it suffices that the middle rarely contains even one large digit.
+For the moments we must also bound how many can occur together.
+
+\subsection{The probability of missing a large digit}
+Fix \(x>0\), let \(B=\lfloor xL\rfloor+1\), and suppose a digit \(b\ge B\)
+in \(P,b,D\) is missed at both ends. With \(v,w,v',w'\) as above,
+the crossing inequalities and the determinant identity imply
+\[
+ v\le q/R,\qquad
+ av\equiv\pm w\pmod q,\qquad
+ \frac wq\le h(v):=\min\!\left(\frac1{Bv},\frac2R\right).
+\]
+Indeed \(q\ge vK(b,D)>vR\), while \(bvw\le q\) and
+\(R<bv+v'\le2bv\). The congruence follows by computing the residual
+of the convergent associated with \(P\). For fixed \(v\), write
+\(d=\gcd(v,q)\) and \(m=q/d\). As \(a\) ranges uniformly over \(\Uq\),
+the fractional part of \(av/q\) ranges uniformly over the reduced grid
+of denominator \(m\). M\"obius inversion bounds the difference between
+its mass on any interval and the interval length by
+\(O(2^{\omega(m)}/\varphi(m))\), including the possible endpoint error. Summing over \(v\le q/R\)
+costs \(O_\epsilon(q^\epsilon/R)\), since
+\(\sum_{v\le U}\gcd(v,q)\le U\tau(q)\), with \(\tau\) the divisor
+function. Either choice of sign is allowed. Splitting the sum of
+\(h(v)\) at \(R/(2B)\) gives
+\begin{equation}\label{eq:omit}
+ \limsup_{q\to\infty}\Pq(\text{some digit }>xL
+       \text{ is missed at both ends})
+ \le \frac{2(1-2\alpha)}{x}.
+\end{equation}
+In fact the sum before taking limits is at most
+\(2B^{-1}(O(1)+\log(2qB/R^2))+O_\epsilon(q^\epsilon/R)\).
+Choose \(\epsilon<\alpha\). Conditional probability on the half-sample
+is at most twice the full probability in \eqref{eq:omit}.
+
+Take \(x\) to be the smallest lower endpoint of the finitely many
+bins. Outside the event in \eqref{eq:omit}, all the counts equal their
+two-end counterparts. Let \(q\to\infty\) and then \(\alpha\uparrow1/2\).
+Their joint probability generating function tends to
+\(\exp(\sum_i\lambda_i(z_i-1))\), giving \eqref{eq:marked} on the
+half-sample. On reflection about \(1/2\), a word beginning with \(b_1\ge2\)
+becomes \([0;1,b_1-1,b_2,\ldots,b_r]\), with the elementary terminal
+convention for a one-digit word. The matched digits swap parities.
+For a fixed positive lower endpoint, the first-digit change can affect a
+bin only when \(b_1\) is of order \(L\) or larger, an event of probability
+\(o(1)\) by counting the reduced grid near zero. This proves
+\eqref{eq:marked} on \(\Uq\). Adding the two marks on \((x,\infty)\)
+gives the Poisson count law. The event \(M(a/q)\le xL\) is exactly
+\(\{C_q(x)=0\}\), including when \(xL\) is an integer.
+
+\subsection{Why factorial moments converge}
+A rare numerator with many exceedances can have little effect on a
+probability and a large effect on a high moment. We bound this possibility
+by reading almost to \(\sqrt q\) from each end. Put \(X=\lceil L\rceil\)
+and \(R_0=\lfloor\sqrt{q/(2X^8)}\rfloor\). We use this cutoff to bound
+each end separately, so independence at this depth is unnecessary.
+An ordinary prefix cylinder with continuant \(v\le R_0\) has length
+\(1/(v(v+v'))\ge1/(2R_0^2)\). The reduced grid mass of each such
+cylinder is bounded by an absolute constant times its length. One
+way to see the bound is to sieve an interval of \(H\gg X^8\)
+consecutive integers by the primes \(p\mid q,\ p\le X\). The
+upper-bound sieve gives \(O(H\prod_{p\mid q,\,p\le X}(1-1/p)+X^3)\)
+\cite[Lemma 7]{ABH}. The product over the omitted primes changes the
+answer by a bounded factor, since there are at most \(L/\log X\)
+such primes. The remainder is absorbed using \(q/\varphi(q)\ll\log(2L)\).
+Dividing by \(\varphi(q)\) gives the claimed cylinder bound.
+
+In a word of denominator \(q\) there are \(O(L)\) positions, by
+Fibonacci growth of the convergent denominators. On the continuous
+model the conditional probability of \(b_j>xL\) given the preceding
+digits is \(O_x(1/L)\). Iterated conditioning therefore bounds the
+expectation of \(2^{\#\text{ hits}}\) in \(O(L)\) positions by a
+constant depending on \(x\). The prefixes at the first occurrence of
+the \(k\)-th hit form disjoint cylinders. Applying the cylinder
+comparison to those with denominator at most \(R_0\) shows that either
+stopped end has \(k\) hits with upper-tail probability \(O_x(2^{-k})\).
+For the reverse end the folding in \eqref{eq:reversal} costs at most
+a constant.
+
+It remains to bound the number of hits between the two ends. If the
+middle has at least two digits, remove its two crossing digits and call
+the remaining word \(D_0\). Supermultiplicativity
+\(K(VW)\ge K(V)K(W)\) gives
+\begin{equation}\label{eq:middle}
+ (R_0+1)^2 K(D_0)\le q,\qquad K(D_0)<2X^8 .
+\end{equation}
+The product of the digits of \(D_0\) is at most its continuant.
+Thus \(h\) hits in \(D_0\) would give \((xL)^h<2X^8\), so \(h=O_x(1)\).
+The crossing digits add at most two more hits.
+The exponential tail bounds give \(\sup_{q\ge2}\Eq C_q(x)^h<\infty\)
+for every fixed \(h\), also after reflection. A moment of order \(k+1\)
+controls the tail of the \(k\)-th falling factorial. Truncating that
+factorial, using point probability convergence and removing the
+truncation proves \(\Eq[(C_q(x))_k]\to(\beta/x)^k\).
+
+\subsection{Sublogarithmic bounds at every denominator}
+\begin{proof}[Proof of Corollary~\ref{cor:sublog}]
+For each \(q\ge2\), every \(a\in\Uq\) has \(M(a/q)\le q\), so the set of
+integers \(B\ge0\) satisfying
+\[
+ \Pq(M(a/q)\le B)\ \ge\ \frac{1}{1+\log q}
+\]
+is nonempty. Let \(B_q\) be its least element and set
+\(T(q)=\max(B_q,\lfloor\sqrt{\log q}\rfloor+1)\). By definition
+\(T(q)\to\infty\), and at least \(\varphi(q)/(1+\log q)\) elements of
+\(\Uq\) satisfy \(M(a/q)\le B_q\le T(q)\).
+
+For any fixed \(t>0\), Theorem~\ref{th:typical}(iii) gives
+\(\Pq(M(a/q)\le t\log q)\to e^{-\beta/t}>0\). Since
+\(1/(1+\log q)\to0\), all sufficiently large \(q\) satisfy
+\[
+ \Pq\bigl(M(a/q)\le\lfloor t\log q\rfloor\bigr)
+ =\Pq(M(a/q)\le t\log q)\ \ge\ \frac{1}{1+\log q},
+\]
+whence \(B_q\le\lfloor t\log q\rfloor\le t\log q\). Because
+\(\lfloor\sqrt{\log q}\rfloor+1\le t\log q\) also holds eventually, we
+have \(\limsup_{q\to\infty}T(q)/\log q\le t\). Since \(t>0\) was
+arbitrary, \(T(q)/\log q\to0\). Finally,
+\(q/\varphi(q)=\prod_{p\mid q}p/(p-1)\le 2^{\omega(q)}=q^{o(1)}\), so
+\(\varphi(q)/(1+\log q)\ge q^{1-\varepsilon}\) for every fixed
+\(\varepsilon>0\) and all large \(q\).
+\end{proof}
+
+\section{The signed sum and its Cauchy limit}\label{sec:cauchy}
+The Barkan--Hickerson--Knuth identity expresses the signed sum
+\(S(a,q)=12s(a,q)\) in terms of the same marked digits we have just
+counted. With \(\bar a\) the inverse chosen in \([1,q-1]\), its exact
+form is \cite[eq.~(5)]{ABH}
+\begin{equation}\label{eq:bhk}
+ S(a,q)=\sum_{j=1}^r(-1)^{j-1}b_j+\frac{a+\bar a}{q}
+ -
+ \begin{cases}3,&r\text{ odd},\\1,&r\text{ even}.\end{cases}
+\end{equation}
+For \(2/7=[0;3,2]\), for instance, the alternating sum is \(3-2=1\)
+and the endpoint correction is \((2+4)/7-1=-1/7\). Hence
+\(12s(2,7)=6/7\). In general the correction is bounded, so division
+by \(L\) removes it. For the smaller digits the issue is cancellation.
+There can be order \(L\) of them, and an absolute bound on their
+individual sizes alone is insufficient.
+
+\begin{lemma}[Small signed digits]\label{lem:small}
+For every \(t>0\),
+\[
+ \lim_{\varepsilon\downarrow0}\limsup_{q\to\infty}
+ \Pq\!\left(\left|\frac1L\sum_{j=1}^r(-1)^{j-1}b_j
+                  \ind_{\{b_j\le\varepsilon L\}}\right|>t\right)=0 .
+\]
+\end{lemma}
+\begin{proof}
+Pairing adjacent positions makes their expected contributions cancel
+under the invariant Gauss law. We use this cancellation at each stopped
+end and bound the short middle directly. Put
+\(B=\lfloor\varepsilon L\rfloor\) and start on the half-sample.
+In \eqref{eq:middle} the word \(D_0\) has length \(O(\log L)\) by
+Fibonacci growth, and only \(O(1)\) digits can exceed \(\sqrt L\)
+since their product is \(O(L^8)\). Including the two crossing digits,
+the contribution of the middle to the truncated sum is, in absolute
+value, \(O(B+\sqrt L\log L)\).
+
+For a stopped end it suffices to control the largest absolute partial
+sum in \(O(L)\) steps of the continuous Gauss process. Indeed, test
+the first prefix at which the partial sum exceeds the specified level,
+and restrict to prefixes with denominator at most \(R_0\). These cylinders
+are disjoint. Their reduced-grid probabilities are dominated by their
+continuous probabilities as in Section~\ref{sec:poisson}. On reversal
+the alternating sum acquires only one overall sign.
+
+For the continuous estimate pair successive digits. Write
+\(f=b\,\ind_{\{b\le B\}}\), \(h=f-f\circ F\) and \(G=F^2\).
+Under the invariant law \(\nu\), \(h\) has mean zero.
+The one-digit tail gives
+\(\norm h_1\ll\log(2B)\) and \(\norm h_2\ll\sqrt B\).
+Let \(P\) be the transfer operator of \(G\), defined by
+\(\int Ph\,v\,d\nu=\int h(v\circ G)\,d\nu\).
+Since \(h\) depends on the first two digits, exponential
+\(\psi\)-mixing bounds \(\norm{P^j h}_\infty\) by
+\(O(\theta^{j-1}\norm h_1)\) for \(j\ge1\), with the adjacent case
+following from the bounded conditional density of the tail.
+This estimate follows by integrating \(h\) against indicators of future
+events and using \(\int h\,d\nu=0\). Thus \(u=\sum_{j\ge1}P^j h\)
+satisfies \(\norm u_\infty\ll\log(2B)\), and \(D=h+u-u\circ G\)
+satisfies \(PD=0\). The variables \(D\circ G^j\) are reverse
+martingale differences. Apply Doob's \(L^2\) maximal inequality in
+reverse order to a finite block. Each forward partial sum is the
+difference of the total sum and a reverse partial sum. Consequently,
+\[
+ \left\|\max_{k\le n}\left|\sum_{j=0}^{k-1}h\circ G^j\right|\right\|_2
+ \le 3\sqrt n\,\norm D_2+2\norm u_\infty
+ \ll \sqrt{nB}+\log(2B).
+\]
+An odd number of digits leaves one additional term of size at most
+\(B\). The half-interval Lebesgue density is bounded relative to \(\nu\).
+Taking \(n=O(L)\), dividing by \(L\), and applying Chebyshev's
+inequality proves the assertion on the half-sample. Reflection negates
+the matched terms. The new first digit and the unit change in the
+old first digit affect the truncated sum by at most \(B+2\), even if
+the cutoff is crossed. This also vanishes in the stated order of limits.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:cauchy}]
+Fix \(0<\varepsilon<K<\infty\). In \((\varepsilon,K]\) approximate
+each scaled digit by the left endpoint of its bin on a mesh of width
+\(h_0\). The error in the signed sum is at most \(h_0 C_q(\varepsilon)\),
+whose expectation is \(O_\varepsilon(h_0)\) by the moment bound.
+By \eqref{eq:marked} the two sign counts in each bin converge to
+independent Poisson variables with the same mean. A bin represented by \(y\) contributes opposite jumps \(+y\) and \(-y\).
+If each sign has mean \(\lambda\), the two Poisson exponents add to
+\(\lambda(e^{ity}-1)+\lambda(e^{-ity}-1)=2\lambda(\cos(ty)-1)\).
+Summing over bins and letting the mesh shrink gives the exponent
+\[
+ \beta\int_\varepsilon^K\frac{\cos(ty)-1}{y^2}\,dy .
+\]
+A digit exceeding \(KL\) occurs with limiting probability
+\(1-e^{-\beta/K}\). Let \(K\to\infty\) and then \(\varepsilon\downarrow0\),
+using Lemma~\ref{lem:small} for the lower truncation. The integral is
+absolutely convergent at both ends. Integration by parts and the
+Dirichlet integral give
+\[
+ \beta\int_0^\infty\frac{\cos(ty)-1}{y^2}\,dy
+ =-\frac{\beta\pi}{2}|t|=-\frac6\pi|t|.
+\]
+The bounded correction in \eqref{eq:bhk} vanishes upon division by \(L\).
+Since \(2\pi s/L=(\pi/6)S/L\), its limiting characteristic function is
+\(e^{-|t|}\), that of the standard Cauchy law. Its distribution function
+is continuous everywhere, proving \eqref{eq:cauchy}.
+\end{proof}
+
+\section{A midpoint lattice rule for a product payoff}\label{sec:pricing}
+Consider a contract paying \(UV\), where \(U,V\) are independent
+uniform variables on \((0,1)\) under the pricing measure. One example
+takes \(U,V\) to be the marginal distribution functions of two
+independent, continuously distributed asset prices, evaluated at
+maturity. With discount factor \(d>0\) the price is \(P=d/4\).
+
+Suppose we price the contract using \(q\) points. Divide each axis into
+\(q\) equal strata and use their midpoints. We still have to decide
+which first-coordinate midpoint to pair with which second-coordinate
+midpoint. A multiplier \(a\in\Uq\) pairs stratum \(j\) with stratum
+\(r_j\), the least nonnegative residue of \(aj\bmod q\). It uses every
+stratum once on each axis and gives the price
+\[
+ \widehat P_q(a)=\frac d q\sum_{j=0}^{q-1}
+            \frac{j+1/2}{q}\,\frac{r_j+1/2}{q}.
+\]
+For \(q=7\) and \(a=2\) the second strata occur in the order
+\(0,2,4,6,1,3,5\). They give \(\widehat P_7(2)=57d/196\), an error
+of \(2d/49\). The same number follows by inserting \(s(2,7)=1/14\)
+from Section~\ref{sec:cauchy} into the identity below. In the two
+limits the randomness comes entirely from choosing the multiplier.
+
+\begin{corollary}[Error of a uniformly chosen multiplier]\label{cor:pricing}
+The pricing rule satisfies the finite identity
+\begin{equation}\label{eq:price}
+ \widehat P_q(a)-P=\frac d q\left(s(a,q)+\frac{q-1}{4q}\right).
+\end{equation}
+For every \(t\in\R\),
+\[
+ \Pq\!\left(\frac{2\pi q}{dL}(\widehat P_q-P)\le t\right)
+ \longrightarrow \frac12+\frac1\pi\arctan t .
+\]
+If \(m_q\) is any median of \(\abs{\widehat P_q-P}\), then
+\[
+ m_q\sim \frac{d\log q}{2\pi q}.
+\]
+Both limits hold along every sequence of denominators tending to infinity.
+\end{corollary}
+\begin{proof}
+The sequence \(r_0,\ldots,r_{q-1}\) permutes \(0,\ldots,q-1\).
+Hence \(\sum_jr_j=\sum_jj=q(q-1)/2\). Expanding the defining sum gives
+\[
+ s(a,q)=q^{-2}\sum_{j=0}^{q-1} j r_j-(q-1)/4 .
+\]
+Inserting this into the expansion of the midpoint product gives
+\eqref{eq:price}. After multiplying by \(2\pi q/(dL)\), its deterministic
+correction is \(\pi(q-1)/(2qL)\to0\). The signed limit follows from
+Theorem~\ref{th:typical}.
+
+The absolute value of a standard Cauchy variable has distribution
+function \(2\arctan(t)/\pi\) for \(t\ge0\). This is strictly increasing
+and equals \(1/2\) at \(t=1\). For each \(0<\eta<1\), the limiting
+probabilities at \(1-\eta\) and \(1+\eta\) lie on opposite sides of
+\(1/2\). Convergence at these points confines every scaled sample median
+to \([1-\eta,1+\eta]\) for all sufficiently large \(q\), which proves
+the last assertion.
+\end{proof}
+
+\appendix
+\section{Flattening of the short-translation walk on \texorpdfstring{$\SL(\Z/q\Z)$}{SL2(Z/qZ)}}\label{app:inverse}
+In this appendix we give a self-contained finite-group proof of the
+uniform rectangle estimate \eqref{eq:rectangle} along every sequence
+\(q\to\infty\). Throughout, write \(G_M=\SL(\Z/M\Z)\) for \(M\ge1\) (so
+\(G_1\) is trivial), and define the elementary matrices
+\[
+ U(t)=\begin{pmatrix}1&t\\0&1\end{pmatrix},\qquad
+ V(t)=\begin{pmatrix}1&0\\t&1\end{pmatrix},\qquad
+ W=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\]
+On the projective line \(\mathbb P^1(\Z/q\Z)\) of primitive column pairs
+modulo \((\Z/q\Z)^\times\), \(U(t)\) acts on the affine chart \([x:1]\)
+by translation \(x\mapsto x+t\), and \(W\) acts on the affine unit grid
+\([a:1]\) (\(a\in\Uq\)) by negative inversion \([a:1]\mapsto[-\bar a:1]\).
+Fix \(\kappa>0\), set \(H=\lfloor q^\kappa\rfloor+1\), and let \(\mu_H\)
+be the distribution of \(U(u)WU(v)\) in \(G_q\) for \(u,v\) independent
+and uniform on \(\{0,\ldots,H-1\}\). For a probability measure \(\nu\) on
+a finite group \(G\), write \(\check\nu(g)=\nu(g^{-1})\), let
+\(\norm\nu_2=(\sum_{g\in G}\nu(g)^2)^{1/2}\) be its counting \(\ell^2\)
+norm, and write \(\rho(\nu)=\sum_{g\in G}\nu(g)\rho(g)\) for any unitary
+representation \(\rho\) of \(G\).
+
+The argument proceeds in seven steps, matching the architecture of the
+formal proof. In Section~\ref{subsec:conductor} we establish an
+unconditional conductor--dimension bound (including even moduli) and
+reduce \eqref{eq:rectangle} to an operator-norm contraction on
+high-dimensional irreducible representations, which in turn reduces by
+Plancherel's formula to an \(\ell^2\)-flattening estimate for the
+iterated convolutions \(\nu_n=(\check\mu_H*\mu_H)^{*2^n}\).
+Section~\ref{subsec:bsg} extracts an approximate subgroup whenever a
+doubling step fails to flatten \(\nu_n\). Section~\ref{subsec:dense}
+shows that bounded powers of any dense symmetric subset of \(G_M\) cover
+a principal congruence kernel of controlled index.
+Sections~\ref{subsec:prime} and~\ref{subsec:tower} establish full
+coverage modulo large prime factors (via trace-slice counting on
+conjugate tori) and lift it through bounded prime-power towers.
+Finally, Sections~\ref{subsec:smooth} and~\ref{subsec:assemble} pack the
+smooth prime powers into short blocks, adjoin the remaining large prime
+powers in ascending order, and close the doubling iteration.
+
+\subsection{Conductor--dimension bounds and projective discrepancy}\label{subsec:conductor}
+Let \(\omega(M)\) and \(\tau(M)\) denote the number of distinct prime
+factors and the number of positive divisors of \(M\).
+
+\begin{lemma}[Multiplicative conductor--dimension bound]\label{lem:conductor}
+Let \(\rho:G_q\to\mathrm{U}(V)\) be an irreducible complex representation,
+and let \(d\mid q\) be its exact conductor, the least positive divisor
+through which \(\rho\) factors as \(G_q\to G_d\to\mathrm{U}(V)\). Then
+\begin{equation}\label{eq:cond-dim}
+ d\le 8^{\omega(d)}\dim V
+ \qquad\text{and}\qquad
+ d\le 64^{64}(\dim V)^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By the Chinese remainder theorem on matrix entries (whose determinant is
+\(1\) if and only if it is \(1\) modulo every prime-power factor),
+\(G_d\cong\prod_{p^j\parallel d}G_{p^j}\). Minimality of \(d\) means that
+on each factor \(G_{p^j}\) (\(j\ge1\)), the subgroup
+\(K_{p,j-1}=\ker(G_{p^j}\to G_{p^{j-1}})\) does not act trivially on
+\(V\). The subspace \(V_0\subseteq V\) of vectors fixed by \(K_{p,j-1}\)
+is invariant under \(G_{p^j}\) (as \(K_{p,j-1}\trianglelefteq G_{p^j}\))
+and under all other prime-power factors (which commute with \(G_{p^j}\)).
+By irreducibility of \(\rho\) and nontriviality on \(K_{p,j-1}\), we have
+\(V_0=\{0\}\).
+
+We claim that on any nonzero \(G_{p^j}\)-invariant subspace \(W\subseteq V\)
+containing no nonzero \(K_{p,j-1}\)-fixed vector, the operator
+\(A=\rho(U(1))|_W\) (with \(U(1)\in G_{p^j}\)) satisfies
+\(A^{p^{j-1}}\ne I_W\). For \(j=1\), \(U(1)\) and its conjugate
+\(W^{-1}U(1)W=V(-1)\) generate \(G_p\) for every prime \(p\ge2\), so
+\(A=I_W\) would force \(K_{p,0}=G_p\) to fix \(W\). For \(j\ge2\),
+\(K_{p,j-1}=\{I+p^{j-1}Z\bmod p^j:\mathrm{tr}\,Z\equiv0\bmod p\}\), and
+\(U(1)^{p^{j-1}}\equiv I+p^{j-1}E\pmod{p^j}\) with
+\(E=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)\). In the
+additive group \(\mathfrak{sl}_2(\F_p)\), the conjugates
+\(E\), \(W^{-1}EW=-F\) and \(V(1)EV(-1)=E-D-F\) (where
+\(F=E^{\mathsf T}\) and \(D=\mathrm{diag}(1,-1)\)) span the entire
+three-dimensional space over \(\Z\), hence over \(\F_p\) for every prime
+\(p\ge2\), including \(p=2\). Thus \(A^{p^{j-1}}=I_W\) would imply that
+all of \(K_{p,j-1}\) acts trivially on \(W\), a contradiction.
+
+Since \(A^{p^j}=I_W\) and \(A^{p^{j-1}}\ne I_W\), \(A\) has an eigenvalue
+\(\zeta\in\C^\times\) of exact multiplicative order \(p^j\), with nonzero
+eigenspace \(E_\zeta\subseteq W\). For any unit
+\(u\in(\Z/p^j\Z)^\times\), conjugation by
+\(D(u)=\mathrm{diag}(u,u^{-1})\in G_{p^j}\) satisfies
+\(D(u)U(1)D(u)^{-1}=U(u^2)\), so \(\rho(D(u))\) maps \(E_\zeta\)
+injectively into \(E_{\zeta^{u^{-2}}}\). In \((\Z/p^j\Z)^\times\) the
+equation \(u^2\equiv1\pmod{p^j}\) has at most \(4\) solutions (at most
+\(2\) for odd \(p\) and at most \(4\) for \(p=2\)). Hence there are at
+least \(\varphi(p^j)/4=p^{j-1}(p-1)/4\ge p^j/8\) distinct unit squares,
+producing pairwise independent eigenspaces inside \(W\) of dimension
+\(\dim E_\zeta\). Consequently \(\dim W\ge(p^j/8)\dim E_\zeta\).
+Moreover, \(E_\zeta\) is preserved by all remaining prime-power factors
+because their actions commute with \(G_{p^j}\). Inducting over the
+\(\omega(d)\) prime-power factors of \(d\) yields
+\(d=\prod_{p^j\parallel d}p^j\le 8^{\omega(d)}\dim V\).
+
+To deduce the second inequality in \eqref{eq:cond-dim}, split the primes
+\(p\mid d\) into those with \(p<64\) (at most \(64\) primes) and those
+with \(p\ge64\) (each contributing at least \(64\) to \(d\)). Then
+\((8^{\omega(d)})^2=64^{\omega(d)}\le 64^{64}\cdot d\). Squaring the
+first bound gives \(d^2\le 64^{\omega(d)}(\dim V)^2\le 64^{64}d(\dim V)^2\),
+and dividing by \(d\) gives \(d\le 64^{64}(\dim V)^2\).
+\end{proof}
+
+Let us record how operator-norm decay on high-dimensional representations
+implies \eqref{eq:rectangle}. Assume that for every fixed
+\(\kappa,\theta>0\) there exists \(\eta>0\) such that, for all large \(q\)
+and every irreducible unitary representation \(\rho\) of \(G_q\),
+\begin{equation}\label{eq:spectral}
+ \dim\rho\ge q^\theta
+ \quad\Longrightarrow\quad
+ \norm{\rho(\mu_H)}_{\rm op}\le q^{-\eta}.
+\end{equation}
+Let \(A,B\subset(0,1/2)\) be unions of at most \(J=O(R^2)=O(q^{2\alpha})\)
+stopped intervals. Embed the affine grid \(\Z/q\Z\) into
+\(X_q=\mathbb P^1(\Z/q\Z)\) via \(x\mapsto[x:1]\), define the centered
+affine function \(f_0([x:1])=\ind_A(x/q)-|A|\) (extended by \(0\) outside
+the affine chart), and set \(g_0([y:1])=\ind_B(\{-sy/q\})\) on affine
+units (and \(0\) elsewhere). Decompose \(L^2(X_q)\) orthogonally by exact
+conductor \(d\mid q\). For any \(d\le q^\kappa\), the \(G_d\)-pullback
+component averages \(f_0\) over the congruence fibers of
+\(X_q\to X_d\): a point of \(X_d\) that is affine at every prime dividing
+\(d\) lifts to \(q/d\) affine grid points spaced by \(d/q\) (and any other
+point lifts to no globally affine points if some \(p\mid d\) is at
+infinity, or a proportional subgrid), so the fiber average of \(f_0\) is
+bounded uniformly by \(O(Jd/q)\). Summing over the at most \(\tau(q)\)
+divisors \(d\le q^\kappa\) contributes \(O(\tau(q)Jq^\kappa/q)\) in
+\(L^2\) normalized by \(|X_q|^{1/2}\). Every remaining irreducible
+component in \(L^2(X_q)\) has exact conductor \(d>q^\kappa\); once
+\(q^{\kappa/2}\ge 64^{64}\), Lemma~\ref{lem:conductor} gives
+\(\dim\rho\ge(d/64^{64})^{1/2}>q^{\kappa/4}\), so \eqref{eq:spectral}
+with \(\theta=\kappa/4\) contracts the high-conductor component by
+\(q^{-\eta}\).
+
+Each matrix \(U(u)WU(v)\) maps an affine point \([x:1]\) to an affine
+unit precisely when \(x+v\in(\Z/q\Z)^\times\), sending it to
+\([-(x+v)^{-1}+u:1]\). Replacing \((x+v,-(x+v)^{-1}+u)\) by
+\((x,-x^{-1})\) alters the indicators \(f_0\) and \(g_0\) at most
+\(O(JH)\) times across the \(J\) interval endpoints. Since
+\(|X_q|=q\prod_{p\mid q}(1+1/p)\le 4^{\omega(q)}\varphi(q)\) and
+\(q\le 4^{\omega(q)}\varphi(q)\), dividing by \(\varphi(q)\) and restoring
+the constant term \(|A|\) (whose pairing with \(\ind_B\) differs from
+\(|A||B|\) by \(O(J\tau(q)/q)\) via M\"obius inversion) bounds the error
+in \eqref{eq:rectangle} by
+\[
+ O\!\left(4^{\omega(q)}\bigl[q^{-\eta}+(\tau(q)+1)Jq^\kappa/q\bigr]\right).
+\]
+Choosing \(\kappa=(1-2\alpha)/8\) and using
+\(4^{\omega(q)},\tau(q)=q^{o(1)}\) makes this discrepancy
+\(O(q^{-\delta})\) for a fixed \(\delta>0\).
+
+Finally, put \(\nu_0=\check\mu_H*\mu_H\) and
+\(\nu_{n+1}=\nu_n*\nu_n=\nu_0^{*2^{n+1}}\). For any irreducible unitary
+representation \(\rho\) of \(G_q\), \(\rho(\nu_n)=(\rho(\mu_H)^*\rho(\mu_H))^{2^n}\)
+is positive semidefinite with operator norm
+\(\norm{\rho(\mu_H)}_{\rm op}^{2^{n+1}}\). By Schur orthogonality
+(Plancherel on \(G_q\)),
+\(\sum_{\pi\in\widehat G_q}(\dim\pi)\,\mathrm{tr}(\pi(\nu_n)^*\pi(\nu_n))
+ =|G_q|\,\norm{\nu_n}_2^2\), whence
+\begin{equation}\label{eq:plancherel}
+ \norm{\rho(\mu_H)}_{\rm op}^{\,2^{n+1}}
+ \le \left(\frac{|G_q|}{\dim\rho}\right)^{1/2}\norm{\nu_n}_2.
+\end{equation}
+Since \(|G_q|\le q^3\), proving \eqref{eq:spectral} reduces to proving
+that for every fixed \(\kappa,\zeta>0\) there exists \(n=n(\kappa,\zeta)\)
+such that \(\norm{\nu_n}_2\le q^{-3/2+\zeta}\) for all large \(q\)
+(taking \(\zeta=\theta/4\) in \eqref{eq:plancherel} gives
+\(\eta=(\theta/4)/2^{n+1}\)).
+
+\subsection{Weighted noncommutative Balog--Szemer\'edi--Gowers}\label{subsec:bsg}
+Recall that a nonempty finite subset \(A\) of a group \(G\) is a
+\emph{\(C\)-approximate subgroup} (\(C\ge1\)) if \(1\in A\), \(A^{-1}=A\),
+and there exists \(X\subseteq G\) with \(|X|\le C\) and \(A^2\subseteq XA\)
+(which implies \(|A^j|\le C^{j-1}|A|\) for all \(j\ge1\)).
+
+\begin{lemma}[Weighted noncommutative BSG]\label{lem:bsg}
+Let \(\nu\) be a symmetric probability measure on a finite group \(G\),
+and suppose \(\norm\nu_2\le K\norm{\nu*\nu}_2\) for some \(K\ge1\). Set
+\(C_0=(2K)^{6240}\). Then there exist a \(C_0\)-approximate subgroup
+\(A\subseteq G\) and an element \(g\in G\) such that
+\[
+ |A|\le \frac{C_0}{\norm\nu_2^2}
+ \qquad\text{and}\qquad
+ \nu(gA)\ge C_0^{-1}.
+\]
+In particular, if \(K=q^\delta\ge2\), both bounds hold with
+\(C=q^{12480\delta}\ge C_0\).
+\end{lemma}
+\begin{proof}
+This is an explicit quantitative form of \cite[Proposition~A.1]{BSG} and
+Tao's noncommutative BSG theorem \cite{Tao}. Truncating atoms with
+\(\nu(x)<\norm\nu_2^2/(64K^2)\) removes at most a small fraction of
+\(\norm{\nu*\nu}_2^2\), and dyadic pigeonholing on the remaining values
+(noting \(\nu(x)\le\norm\nu_2\)) selects a symmetric level set
+\(U_0=\{x:\tau\le\nu(x)<2\tau\}\) carrying substantial multiplicative
+energy \(\norm{\ind_{U_0}*\ind_{U_0}}_2^2\gg K^{-O(1)}|U_0|^3\) with
+\(|U_0|\asymp_{K}\norm\nu_2^{-2}\) and \(\tau\ge\norm\nu_2^2/(64K^2)\)
+(one checks explicitly that a subset \(U\subseteq\{x:\nu(x)\ge\norm\nu_2/(8K)\}\)
+or dyadic slice satisfies \(|UU^{-1}|\le D|U|\) with
+\(L=2^{32}K^{12}\), \(D=2^{26}L^{10}\),
+\((128K^2L)^{-1}\le |U|\norm\nu_2^2\le 64K^2\); passing via Cauchy--Schwarz
+on popular differences and paths of length three in the Cayley bipartite
+graph extracts \(S\subseteq G\) and \(g\in U\) with \(1\in S\),
+\(S^{-1}=S\), \(|S|\ge|U|/(2D)\), \(|S^3|\le 8D^5|U|\le 16D^6|S|\), and
+\(|U\cap gS|\ge|S|/(2D)\)). By Tao's tripling lemma \cite[Theorem~3.9]{Tao},
+\(T=16D^6\) makes \(A=S^2\) a \(T^3\)-approximate subgroup. Direct
+exponent comparison gives
+\(\max(T^3,512D^5K^2,32768K^4LD^2)\le(2K)^{6240}=C_0\), yielding
+\(|A|\le|S^3|\le C_0/\norm\nu_2^2\) and
+\(\nu(gA)\ge|U\cap gS|\bigl(\norm\nu_2/(8K)\bigr)^2\ge C_0^{-1}\) (when
+\(U=\{x:\nu(x)\ge(\norm\nu_2/(8K))^2\}\) after normalizing by
+\(\norm\nu_2^2\)). For \(K=q^\delta\ge2\), \(2K\le K^2=q^{2\delta}\), so
+\(C_0\le q^{12480\delta}\).
+\end{proof}
+
+\subsection{Principal congruence kernels in dense symmetric subsets}\label{subsec:dense}
+\begin{lemma}[Uniform congruence kernel coverage]\label{lem:dense}
+Let \(M\ge1\) and let \(B\subseteq G_M\) be a nonempty symmetric subset
+(\(B^{-1}=B\)). There exists a divisor \(k\mid M\) such that
+\begin{equation}\label{eq:dense-kernel}
+ k\,|B|^{32}\le |G_M|^{32}\,8^{16\omega(M)}
+ \qquad\text{and}\qquad
+ \ker(G_M\to G_k)\subseteq B^{2688}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first prove a ring-ideal statement in \(\Z/M\Z\). Given any nonempty
+\(C\subseteq\Z/M\Z\), maximize \(h^{3/4}\,\#\{c\in C:c\equiv a\bmod h\}/|C|\)
+over all divisors \(h\mid M\) and residues \(a\in C\). Comparing with
+\(h=1\) and using that any mod-\(h\) class has size \(M/h\) gives
+\(h^{3/4}(M/(h|C|))\ge1\), so \(h|C|^4\le M^4\). Conditioning \(c\) on
+the maximizing fiber \(C_a=\{c\in C:c\equiv a\bmod h\}\), every quotient
+coordinate \(X=(c-a)/h\in\Z/(M/h)\Z\) satisfies
+\(\mathbb P(X\equiv t\bmod r)\le r^{-3/4}\) for every divisor
+\(r\mid(M/h)\) and every \(t\bmod r\), by optimality of \((h,a)\) against
+\(hr\).
+
+Now take two nonempty subsets \(C,C'\subseteq\Z/M\Z\) with maximizing
+data \((h,a)\) and \((h',a')\), yielding independent uniform fiber
+quotients \(X,Y\). Put \(g=\gcd(M,hh')\), so \(N=(M/g)\), the additive
+order of \(hh'\bmod M\), divides both \(M/h\) and \(M/h'\), and
+\(g|C|^4|C'|^4\le hh'|C|^4|C'|^4\le M^8\). For any nontrivial additive
+character of \(\Z/N\Z\) of exact conductor \(r\mid N\) (\(r>1\)), the
+\(r\times r\) matrix \(\bigl(e^{2\pi i sxy/r}\bigr)_{x,y\bmod r}\) with
+\(\gcd(s,r)=1\) is \(\sqrt r\) times a unitary matrix, so its operator
+norm is \(\sqrt r\). Each marginal distribution of \(X\bmod r\) and
+\(Y\bmod r\) has maximum atom mass at most \(r^{-3/4}\), hence \(\ell^2\)
+norm at most \(r^{-3/8}\). Thus
+\(\abs{\mathbb E\,e^{2\pi i sXY/r}}\le\sqrt r\,r^{-3/8}r^{-3/8}=r^{-1/4}\).
+For the sum of \(16\) independent copies of \(XY\) modulo \(N\), the sum
+of the moduli of all nontrivial Fourier coefficients is at most
+\[
+ \sum_{r\mid N,\,r>1}\varphi(r)\bigl(r^{-1/4}\bigr)^{16}
+ =\sum_{r\mid N,\,r>1}\frac{\varphi(r)}{r^4}
+ \le\sum_{r=2}^\infty r^{-3}<1.
+\]
+By Fourier inversion, every residue class modulo \(N\) occurs as a sum of
+\(16\) products \(X_iY_i\). Multiplying by \(hh'\) shows that every
+element of the ideal \(g\Z/M\Z\) has the form
+\(\sum_{i=1}^{16}(c_i-a)(c'_i-a')\) with \(c_i\in C,c'_i\in C'\);
+expanding \((c_i-a)(c'_i-a')=c_ic'_i-c_ia'-ac'_i+aa'\) expresses each
+element of \(g\Z/M\Z\) as a signed sum of \(32\) positive and \(32\)
+negative products from \(C\cdot C'\).
+
+Apply this to \(B\subseteq G_M\), and set \(W=BB^{-1}=B^2\). By pigeonholing
+left cosets of the upper unipotent subgroup \(U(\Z/M\Z)\) (index
+\(|G_M|/M\)), some coset contains at least \(|B|M/|G_M|\) elements of
+\(B\), so their pairwise differences place a set \(C_+\subseteq\Z/M\Z\)
+of size \(|C_+|\ge|B|M/|G_M|\) inside \(\{t:U(t)\in W\}\). Similarly,
+pigeonholing cosets of the diagonal torus \(\{D(u):u\in(\Z/M\Z)^\times\}\)
+produces unit parameters in \(W\); because the squaring map
+\(u\mapsto u^2\) on \((\Z/M\Z)^\times\) has fibers of size at most
+\(4^{\omega(M)}\le 8^{\omega(M)}\) (at most \(4\) at \(p=2\) and \(2\) at
+each odd prime), the set \(D_\square=\{u^2:D(u)\in W\}\) satisfies
+\(|D_\square|\ge|B|M/(|G_M|8^{\omega(M)})\). For \(t\in C_+\) and
+\(u^2\in D_\square\), \(D(u)U(t)D(u)^{-1}=U(u^2t)\in W^3\), and adding or
+inverting \(64\) such upper shears multiplies into \(W^{64\cdot3}=W^{192}\).
+Applying the ring result to \(C=C_+\) and \(C'=D_\square\) produces a
+divisor \(u\mid M\) with \(u|B|^8\le|G_M|^8 8^{4\omega(M)}\) such that
+\(U(ux)\in W^{192}\) for all \(x\in\Z/M\Z\). Repeating the same argument
+for lower unipotents \(V(\cdot)\) yields \(v\mid M\) with the same bound
+and \(V(vy)\in W^{192}\) for all \(y\in\Z/M\Z\). Put \(h=uv\) and
+\(k=\gcd(M,h^2)\); then \(k|B|^{32}\le h^2|B|^{32}\le|G_M|^{32}8^{16\omega(M)}\),
+and both \(U(hx)\) and \(V(hy)\) lie in \(W^{192}\) for all \(x,y\).
+
+Finally, we verify that every matrix
+\(g=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)\in\ker(G_M\to G_k)\)
+is an alternating product of \(7\) shears from \(\{U(hx),V(hy)\}\), and
+therefore belongs to \((W^{192})^7=W^{1344}=B^{2688}\). By the Chinese
+remainder theorem across prime-power factors \(p^e\parallel M\), it
+suffices to factor \(g\bmod p^e\) as a fixed \(7\)-step alternating
+product of upper and lower shears whose parameters lie in
+\(h\Z/p^e\Z=p^r\Z/p^e\Z\), where \(r=v_p(h)\) and \(v_p(k)=\min(e,2r)\):
+\begin{itemize}
+\item If \(e\le 2r\), then \(v_p(k)=e\), so \(g\equiv I\pmod{p^e}\) is
+trivially realized with zero parameters.
+\item If \(r=0\), then \(h\) is a unit modulo \(p^e\) and all shears in
+\(G_{p^e}\) are available. Since \(\det g\equiv1\pmod p\), at least one
+of \(a\) or \(a+b\) is a unit modulo \(p^e\); right-multiplying by
+\(V(t)\) (\(t\in\{0,1\}\)) makes the top-left entry \(a'\) a unit,
+clearing the off-diagonal entries by one upper and one lower shear
+reduces to \(\mathrm{diag}(a',a'^{-1})\), and writing \(a'=1+xy\) with
+\(x=1\), \(y=a'-1\) gives
+\(\mathrm{diag}(a',a'^{-1})=V(-y/a')U(x)V(y)U(-x/a')\), using \(7\)
+alternating shears in total.
+\item If \(r\ge1\) and \(e>2r\), then \(v_p(k)=2r\), so
+\(b,c\equiv0\pmod{p^{2r}}\) and \(a\equiv1\pmod{p^{2r}}\). In particular
+\(a\) is already a unit modulo \(p^e\) (taking \(t=0\)), clearing the
+off-diagonal entries uses parameters \(-b/a,-c/a\in p^r\Z/p^e\Z\), and
+writing \(a=1+p^{2r}z=1+xy\) with \(x=p^r\) and \(y=p^rz\) places all
+four diagonal-factorization parameters in \(p^r\Z/p^e\Z\) as well.
+\end{itemize}
+\end{proof}
+
+\subsection{Prime-field torus growth from the short walk}\label{subsec:prime}
+\begin{lemma}[Full prime-field projection]\label{lem:prime-cover}
+Set \(c_0=13122000^{32}\cdot8^{16}\). Suppose \(A\subseteq G_q\) is a
+\(C\)-approximate subgroup (\(C\ge1\)) with \(\nu_j(gA)\ge C^{-1}\) for
+some \(g\in G_q\) and \(j\ge0\). For every prime \(p\mid q\) satisfying
+\(p\ge7\) and \(2(c_0+1)C^{1825}<\min(H,p)\), we have
+\[
+ A^{2688}\bmod p = G_p.
+\]
+\end{lemma}
+\begin{proof}
+Write \(\pi_p:G_q\to G_p\) for reduction modulo \(p\), and put
+\(A_p=\pi_p(A)\), which is a \(C\)-approximate subgroup of \(G_p=\SL(\F_p)\).
+For the walk elements \(w(x,y)=U(y)WU(x)\), since \(\nu_j\) is a
+convolution of \(\mu_H\) with another probability measure, averaging over
+the left factor produces \(b\in G_p\) such that
+\[
+ \#\bigl\{(x,y)\in\{0,\ldots,H-1\}^2:b\,w(x,y)\in A_p\bigr\}\ge C^{-1}H^2.
+\]
+Each residue class modulo \(p\) has at most \(R_0=\lfloor H/p\rfloor+1\)
+representatives in \(\{0,\ldots,H-1\}\), and \(R_0\min(H,p)\le 2H\).
+Since distinct mod-\(p\) pairs \((\bar x,\bar y)\) give distinct matrices
+\(bU(\bar y)WU(\bar x)\in G_p\), at least \(H^2/(CR_0^2)\) distinct
+elements of \(A_p\) appear, whence \(\min(H,p)\le 2C|A_p|\). Because
+\(\min(H,p)>2C\), some fixed \(y\) has two distinct mod-\(p\) hits
+\(\bar x\ne\bar x'\), and some fixed \(i\) has two distinct mod-\(p\)
+hits \(\bar y\ne\bar y'\). Taking left differences in \(A_p^{-1}A_p=A_p^2\)
+yields
+\[
+ w(x,y)^{-1}w(x',y)=U(\bar x'-\bar x)=U(u)\in A_p^2
+\]
+with \(u=\bar x'-\bar x\ne0\), and
+\[
+ w(i,y)^{-1}w(i,y')
+ =U(i)^{-1}W^{-1}U(\bar y'-\bar y)WU(i)
+ =t^{-1}V(v)t\in A_p^2
+\]
+with \(t=U(i)\) and \(v=\bar y-\bar y'\ne0\). Since \(t\) commutes with
+\(U(u)\), the conjugate \(C\)-approximate subgroup \(B=tA_pt^{-1}\)
+satisfies \(|B|=|A_p|\) and \(U(u),V(v)\in B^2\) with \(uv\ne0\).
+
+Next, \(\mathrm{tr}(U(u)V(v))=2+uv\) and
+\(\mathrm{tr}(U(u)^2V(v))=2+2uv\). Since \(p\ge7\) and \(uv\ne0\), these
+two traces cannot both equal \(\pm2\); thus \(B^6\) contains a regular
+semisimple element (\(\mathrm{tr}^2\ne4\)). Moreover, \(U(u)\) and
+\(V(v)\) generate \(G_p\). For any nonscalar matrix \(x\in G_p\), taking
+first and second differences under conjugation by words of length at most
+\(4\) in \(\{1,U(u),V(v)\}\) (at most \(3^4=81\) words, all lying in
+\(B^8\)) spans the four-dimensional matrix algebra \(M_2(\F_p)\). Hence,
+following Helfgott's trace-slice method \cite{Helfgott}, for any three
+regular elements \(x,y,z\) in a single regular trace slice
+\(B_\tau=\{w\in B^{10}:\mathrm{tr}\,w=\tau\}\) (\(\tau^2\ne4\)), one of
+the \(81^2\) word pairs \((s,s')\in B^8\times B^8\) makes the three
+linear trace equations \(\mathrm{tr}\,y=\tau\),
+\(\mathrm{tr}(xs^{-1}y)=\mathrm{tr}\,p_1\), and
+\(\mathrm{tr}(ys'z)=\mathrm{tr}\,p_2\) transverse to the tangent plane of
+\(\det y=1\) at \(y\); given \((p_1,p_2)=(xs^{-1}y,ys'z)\in B^{28}\times B^{28}\),
+the middle matrix \(y\) is restricted to an affine line in \(M_2(\F_p)\)
+on which \(\det y=1\) is a nonvanishing quadratic equation with at most
+\(2\) roots. Summing over the \(81^2\) choices gives
+\[
+ |B_\tau|^3\le 2\cdot81^2\,|B^{28}|^2.
+\]
+
+A regular element in \(G_p\) has centralizer (a maximal torus) of order at
+most \(2(p+1)\le 2p+2\), and there are at least \(p^2/5\) conjugate tori
+in its type. Counting incidences between conjugate tori meeting \(B^6\)
+and regular trace slices in \(B^{10}\) yields the dichotomy
+\[
+ |B|^3\le 839808\,|B^{28}|^2
+ \qquad\text{or}\qquad
+ p^6|B|^3\le 13122000\,|B^{28}|^2|B^2|^3.
+\]
+Using \(|B^{28}|\le C^{27}|B|\) and \(|B^2|\le C|B|\) simplifies this to
+\[
+ |B|\le 839808\,C^{54}
+ \qquad\text{or}\qquad
+ p^3\le 13122000\,C^{57}|B|.
+\]
+Our hypothesis \(2(c_0+1)C^{1825}<\min(H,p)\le 2C|B|\) implies
+\(|B|>c_0C^{1824}>839808\,C^{54}\), excluding the first alternative. Thus
+\(|G_p|/|B|\le p^3/|B|\le 13122000\,C^{57}\). Applying
+Lemma~\ref{lem:dense} to \(B\subseteq G_p\) (\(\omega(p)=1\)) gives a
+divisor \(k\mid p\) with
+\(k\le(13122000\,C^{57})^{32}8^{16}=c_0C^{1824}<p\) and
+\(\ker(G_p\to G_k)\subseteq B^{2688}\). Since \(p\) is prime and \(k<p\),
+we must have \(k=1\), so \(B^{2688}=G_p\), and conjugating back by \(t\)
+gives \(A_p^{2688}=G_p\).
+\end{proof}
+
+\subsection{Lifting through bounded prime-power towers}\label{subsec:tower}
+\begin{lemma}[Prime-power tower lifting]\label{lem:tower}
+Let \(p\ge5\) be prime, \(1\le e\le E\), and \(p^e\mid q\). Suppose
+\(P\subseteq G_q\) satisfies \(1\in P\), \(P^{-1}=P\), and
+\(P^w\bmod p=G_p\). Then
+\[
+ P^{201\cdot9^E w}\bmod p^e = G_{p^e}.
+\]
+\end{lemma}
+\begin{proof}
+Replace \(P\) by \(P^w\bmod p^e\subseteq G_{p^e}\). If \(e=1\) the result
+is immediate since \(1\in P\). Assume \(e\ge2\), and first consider the
+reduction \(T=P\bmod p^2\subseteq G_{p^2}\), which projects onto \(G_p\).
+The projection \(G_{p^2}\to G_p\) admits no group-homomorphic section for
+\(p\ge5\): any lift \(M=U(1)+pZ\in G_{p^2}\) of \(U(1)\in G_p\) satisfies
+\[
+ M^p\equiv U(1)^p+p\sum_{j=0}^{p-1}U(1)^j Z U(1)^{p-1-j}\equiv I+pE\pmod{p^2},
+\]
+because the matrix entries of \(U(1)^jZU(1)^{p-1-j}\) are polynomials in
+\(j\) of degree at most \(2\), whose sum over \(j\in\F_p\) vanishes for
+\(p\ge5\). Choosing one lift \(s(x)\in T\) for each \(x\in G_p\) with
+\(s(I)=I\), some pair \(x,y\in G_p\) must therefore violate
+\(s(x)s(y)=s(xy)\), producing a nontrivial element
+\(s(x)s(y)s(xy)^{-1}=I+pX\in T^3\cap\ker(G_{p^2}\to G_p)\) with
+\(0\ne X\in\mathfrak{sl}_2(\F_p)\).
+
+Conjugating \(I+pX\) by a suitable lift in \(T\) ensures that the
+bottom-left entry \(c=X_{21}\) is nonzero in \(\F_p\). For any \(t\in\F_p\),
+lifting \(U(\pm t)\) into \(T\) and taking the second difference in the
+abelian group \(\ker(G_{p^2}\to G_p)\) yields
+\[
+ \mathrm{Ad}_{U(t)}X+\mathrm{Ad}_{U(-t)}X-2X = -2ct^2 E.
+\]
+Every element of \(\F_p\) is a sum of two squares (as
+\(|\{t^2\}|+|\{r+2ct^2\}|\ge(p+1)/2+(p+1)/2>p\)), so bounded products of
+conjugates of \(I+pX^{\pm1}\) cover all upper shears \(I+puE\bmod p^2\),
+then by conjugation with lifts of \(W\) and \(V(1)\) all of
+\(\ker(G_{p^2}\to G_p)\), and multiplying by a lift from \(T\) covers all
+of \(G_{p^2}\) within \(T^{201}\).
+
+To pass from \(G_{p^m}\) to \(G_{p^{m+1}}\) (\(2\le m<e\)), let
+\(S_m=P^{201\cdot9^{m-2}}\) project onto \(G_{p^m}\). Given
+\(u\in G_{p^{m+1}}\), match its mod-\(p^m\) image by \(g_0\in S_m\),
+leaving \(g_0^{-1}u\equiv I+p^mZ\pmod{p^{m+1}}\) with
+\(\mathrm{tr}\,Z\equiv0\bmod p\). Since \(p\) is odd, every
+\(Z\in\mathfrak{sl}_2(\F_p)\) is a sum of two Lie brackets: writing
+\(Z=xE+yF+zD\), we have
+\(Z=[D,2^{-1}xE-2^{-1}yF]+[E,zF]\) (using \([D,E]=2E\), \([D,F]=-2F\),
+\([E,F]=D\)). Realizing the mod-\(p^2\) lifts \(I+pX_i\) and mod-\(p^m\)
+lifts \(I+p^{m-1}Y_i\) in \(S_m\), each commutator satisfies
+\([g_i,h_i]\equiv I+p^m[X_i,Y_i]\pmod{p^{m+1}}\) and uses \(4\) letters
+from \(S_m\). Thus \(g_0[g_1,h_1][g_2,h_2]\in S_m^9=S_{m+1}\) matches
+\(u\bmod p^{m+1}\). Iterating \(e-2\le E\) times completes the proof.
+\end{proof}
+
+\subsection{Smooth prime-power blocks and deep commutator lifting}\label{subsec:smooth}
+Fix an integer \(L\ge1\) such that \(q^4\le H^L\) (for \(H=\lfloor q^\kappa\rfloor+1\),
+any \(L\ge\lceil4/\kappa\rceil\) suffices). Factor \(q=m\cdot Y\), where
+\(m=\prod_{p\mid q,\,p^{32L}\le H}p^{v_p(q)}\) collects all \(H^{1/(32L)}\)-smooth
+prime-power factors of \(q\) and \(Y=q/m\) collects the remaining prime
+powers. Set
+\[
+ B(q,C)=8^{16\omega(q)}\bigl(64\tau(q)C^2\bigr)^{32},\qquad
+ e_{\rm sm}(L)=8L^2(L+1)+8L.
+\]
+
+\begin{lemma}[Kernel coverage on the smooth part]\label{lem:smooth-cover}
+There exists a word length \(w_{\rm sm}(L)\) depending only on \(L\) such
+that whenever \(q^4\le H^L\) and \(A\subseteq G_q\) is a \(C\)-approximate
+subgroup with \(\nu_j(gA)\ge C^{-1}\), there exist divisors
+\(k\mid d\mid m\) satisfying
+\[
+ k\le B(q,C),\qquad
+ m\le 6^{8L}\,d\,B(q,C)^{e_{\rm sm}(L)},\qquad
+ \ker(G_d\to G_k)\subseteq A^{w_{\rm sm}(L)}\bmod d.
+\]
+\end{lemma}
+\begin{proof}
+Separate the primes \(p\mid m\) into \emph{shallow} primes with
+\(e_p=v_p(m)<8L\) and \emph{deep} primes with \(e_p\ge8L\). From the
+shallow product, set aside the powers of \(2\) and \(3\), whose product is
+at most \(2^{8L}3^{8L}=6^{8L}\). Each remaining shallow prime power has
+\(\gcd(p,6)=1\) and \((p^{e_p})^4<p^{32L}\le H\). Because their total
+product is at most \(q\) and \(q^4\le H^L\), a greedy packing partitions
+them into \(L\) pairwise coprime blocks \(D_1,\ldots,D_L\) (allowing
+\(D_i=1\)) such that \(D_iD_j\le H\) for all \(i,j\) (indeed, each block
+can be filled up to \(\sqrt H\) except possibly for one factor \(\le H^{1/4}\),
+or simply while its product is \(\le H^{1/2}\): if all \(L\) blocks
+exceeded \(H^{1/4}\), their product would exceed \(H^{L/4}\ge q\)). For
+the deep primes, form the full deep modulus \(Y_{\rm deep}=\prod_{e_p\ge8L}p^{e_p}\)
+and the coarse deep modulus \(X=\prod_{e_p\ge8L}p^{\lfloor e_p/L\rfloor}\).
+Since \(X^L\le Y_{\rm deep}\le q\) and \(q^4\le H^L\), we have
+\(X^4\le H\), and hence \(\max(D_iD_j,D_iX,X)\le H\) for all \(i,j\).
+
+Observe next that for \emph{any} divisor \(M\mid q\) with \(M\le H\), the
+projection \(\pi_M(\nu_0)\) of \(\nu_0=\check\mu_H*\mu_H\) onto \(G_M\)
+is nearly uniform on the three-parameter Bruhat family
+\(U(-v)V(u'-u)U(v')\). More precisely, each mod-\(M\) residue class has at
+most \(\lfloor H/M\rfloor+1\le 2H/M\) representatives in
+\(\{0,\ldots,H-1\}\), and two triples \((x,c,y),(x',c',y')\in(\Z/M\Z)^3\)
+ satisfy \(U(x)V(c)U(y)=U(x')V(c')U(y')\) if and only if \(c=c'\) and
+\(x'-x\equiv y-y'\equiv z\pmod M\) with \(cz\equiv0\pmod M\) (giving
+\(\gcd(c,M)\) solutions per non-empty fiber). Consequently,
+\[
+ \norm{\pi_M(\nu_0)}_2^2
+ \le \frac{16}{M^4}\sum_{c\bmod M}\gcd(c,M)
+ \le \frac{16\tau(M)}{M^3}.
+\]
+By Young's convolution inequality, \(\norm{\pi_M(\nu_j)}_2^2\le 16\tau(M)/M^3\)
+for every \(j\ge0\). Since \(\pi_M(\nu_j)(\pi_M(g)\pi_M(A))\ge\nu_j(gA)\ge C^{-1}\),
+Cauchy--Schwarz gives
+\(C^{-2}\le|\pi_M(A)|\,\norm{\pi_M(\nu_j)}_2^2\), and since
+\(|G_M|\le M^3\), the density of \(\pi_M(A)\) in \(G_M\) is at least
+\(\bigl(16\tau(M)C^2\bigr)^{-1}\ge\bigl(64\tau(q)C^2\bigr)^{-1}\) (in the
+formal proof a factor of \(64\) absorbs boundary rounding uniformly).
+
+Applying Lemma~\ref{lem:dense} to \(\pi_M(A)\) on \(M=D_iD_j\) and on
+\(M=D_iX\) produces principal congruence kernels of index dividing \(M\)
+and bounded by \(B(q,C)\) inside \(A^{2688}\bmod M\). Discarding from each
+\(D_i\) any shallow prime power dividing one of these at most \(L+1\)
+index divisors removes a factor at most \(B(q,C)^{(L+1)\cdot8L}\) from
+\(D_i\) (as each shallow exponent is \(<8L\)), leaving coprime blocks
+\(E_1,\ldots,E_L\) with \(\gcd(E_i,6)=1\). Because \(\gcd(E_i,6)=1\),
+every element of \(G_{E_i}\) is a product of \(7\) commutators (via
+\([D(2),U(3^{-1}x)]=U(x)\) since \(2^2-1=3\) is a unit modulo \(E_i\)).
+Taking commutators between single-block kernel elements and simultaneous
+lifts allows us to prescribe all \(L\) coordinates in \(\prod_i G_{E_i}\)
+together with any element of \(\ker(G_X\to G_a)\) (where \(a\mid X\),
+\(a\le B(q,C)\)) inside \(P_0=A^{w_0(L)}\).
+
+Finally, lift from the coarse deep modulus \(X=\prod p^{s_p}\)
+(\(s_p=\lfloor e_p/L\rfloor\ge8\)) to \(Y_{\rm deep}=\prod p^{e_p}\).
+Discard any deep prime \(p\) for which \(v_p(a)>\lfloor(s_p-1)/2\rfloor\);
+since \(s_p\ge e_p/L-1\) and \(e_p\ge8L\), \(e_p\le 8L\cdot v_p(a)\), so
+the product of all discarded deep prime powers is at most
+\(a^{8L}\le B(q,C)^{8L}\). On all retained deep primes simultaneously
+(including \(p=2\), where \(2Z=[D,xE-yF]+[E,2zF]\) loses at most one
+\(2\)-adic digit per round), each 9-factor commutator step as in
+Lemma~\ref{lem:tower} advances the covered \(p\)-adic precision from
+\(m_p\) to \(\min\bigl(e_p,m_p-1+\lfloor(m_p-1)/2\rfloor\bigr)\) while
+putting the identity into all already-saturated coordinates and into
+\(\prod_i G_{E_i}\). Since \(m_p\) starts at \(s_p\ge8\), each round
+multiplies precision by at least \(5/4\), reaching \(e_p\le L(s_p+1)\) in
+at most \(12L\) rounds (multiplying word length by \(9^{12L}\)). Taking
+\(d=(\prod_i E_i)Y_{\rm kept}\) and \(k=\gcd(d,a)\) yields all three
+conclusions.
+\end{proof}
+
+\subsection{Adjoining the large prime powers and completing the doubling iteration}\label{subsec:assemble}
+\begin{theorem}[All-modulus \(\ell^2\)-flattening]\label{thm:flattening}
+For every fixed \(\kappa>0\) and \(\zeta>0\), there exists an integer
+\(n=n(\kappa,\zeta)\ge0\) such that, with \(H=\lfloor q^\kappa\rfloor+1\)
+and \(\nu_n=(\check\mu_H*\mu_H)^{*2^n}\),
+\[
+ \norm{\nu_n}_2 \le q^{-3/2+\zeta}
+\]
+for all sufficiently large integers \(q\). Consequently \eqref{eq:spectral}
+and \eqref{eq:rectangle} hold along every sequence \(q\to\infty\).
+\end{theorem}
+\begin{proof}
+Fix an integer \(L\ge1\) with \(\kappa L\ge4\), so \(q^4\le H^L\) for all
+\(q\ge1\), and write \(q=mY\) as in Section~\ref{subsec:smooth}. Every
+prime \(p\mid Y\) satisfies \(p^{32L}>H\), hence
+\(p>H^{1/(32L)}\ge q^{1/(8L^2)}\), while \(H\ge q^{4/L}\ge q^{1/(8L^2)}\).
+Thus every prime \(p\mid Y\) satisfies
+\begin{equation}\label{eq:large-prime}
+ \min(H,p)\ge q^{1/(8L^2)}.
+\end{equation}
+In particular, since \(\prod_{p\mid Y}p^{v_p(q)}=Y\le q\), there are at
+most \(8L^2\) distinct primes dividing \(Y\), and each has exponent
+\(e_p=v_p(q)\le 8L^2=:E\).
+
+We first show how to adjoin these large prime powers \(p^e\parallel Y\)
+in ascending order \(p_1<\cdots<p_s\) (\(s\le E\)) to the smooth kernel
+\(\ker(G_d\to G_k)\) of Lemma~\ref{lem:smooth-cover}, assuming that for
+every \(p\mid Y\) we have \(p\ge7\), \(8^{16}k^{96}<p\), and
+\(2(c_0+1)C^{1825}<\min(H,p)\). By Lemma~\ref{lem:prime-cover} and
+Lemma~\ref{lem:tower}, \(A^{201\cdot9^E\cdot2688}\) projects onto
+\(G_{p^e}\) for each \(p^e\parallel Y\). Set
+\(N=\max\bigl(w_{\rm sm}(L),\,201\cdot9^E\cdot2688\bigr)\) and \(P=A^N\).
+Suppose inductively that \(P_r=P^{(2688\cdot141)^r}\) covers
+\(\ker(G_{d_r}\to G_k)\), where \(d_r=d\prod_{i\le r}p_i^{e_{p_i}}\), and
+consider \(p=p_{r+1},e=e_p\). Every prime \(l\mid d_r\) satisfies \(l<p\)
+(since primes of \(d\mid m\) satisfy \(l^{32L}\le H<p^{32L}\)).
+
+Pigeonholing \(P_r\) by its image in \(G_k\) (of cardinality
+\(|G_k|\le k^3\)) selects a fiber whose pairwise differences lie in
+\(E_k=\ker(G_q\to G_k)\cap P_r^2\) and project to a subset of \(G_{p^e}\)
+of cardinality at least \(|G_{p^e}|/k^3\). Applying Lemma~\ref{lem:dense}
+in \(G_{p^e}\) (\(\omega(p^e)=1\)) gives a congruence level
+\(k'\mid p^e\) with \(k'\le k^{96}\cdot8^{16}<p\), forcing \(k'=1\); thus
+\(S=E_k\cap P_r^{2688}\) projects onto \(G_{p^e}\) while already mapping
+into \(B_k=\ker(G_{d_r}\to G_k)\) (and \(S\) also projects onto \(B_k\)
+since \(1\in P_r\)). Moreover, every element of \(G_{d_r}\) has order
+coprime to \(p\): for each \(l^{f}\parallel d_r\), \(l<p\) and \(p\ge7\)
+imply \(p\nmid l(l-1)(l+1)=|G_l|\) (for \(l=2\), \(|G_2|=6<7\le p\); for
+odd \(l<p\), \(l+1\le p-1\) is even), while \(|\ker(G_{l^f}\to G_l)|=l^{3(f-1)}\)
+is a power of \(l\). Hence there is an integer \(M_0\) with \(p\nmid M_0\)
+annihilating \(B_k\). Pick a section \(\psi:B_k\to S\) of \(S\to B_k\)
+with \(\psi(1)=1\). It cannot induce a well-defined homomorphism into
+\(\PSL(\F_p)\) agreeing with \(S\to\PSL(\F_p)\), because lifting
+\(U(1)\in G_{p^e}\) to \(u\in S\) would force the image of \(u^{M_0}\) in
+\(\PSL(\F_p)\) to be trivial, whereas \(U(M_0\bmod p)\) is noncentral in
+\(G_p\). Thus \(S^3\) contains an element \(x\) mapping to \(1\in B_k\)
+whose mod-\(p\) image is noncentral in \(G_p\). Because \(\PSL(\F_p)\) is
+simple (\(p\ge7\)) and noncentral conjugates lift through \(G_{p^e}\),
+\(28\) conjugates of \(x^{\pm1}\in S^3\) by elements of \(S\) (each
+conjugate using \(1+3+1=5\) letters from \(S\) and mapping to \(1\in B_k\))
+cover all of \(G_{p^e}\times\{1\}\), and one final factor from \(S\)
+prescribes the \(B_k\)-coordinate in \(28\cdot5+1=141\) letters of \(S\),
+hence in \(P_r^{2688\cdot141}=P_{r+1}\). After \(s\le E\) attachments,
+\(A^{W_L}\) covers \(\ker(G_R\to G_k)\) for \(R=dY\), where
+\(W_L=N(2688\cdot141)^E\) depends only on \(L\), and
+\(q=mY\le 6^{8L}R\,B(q,C)^{e_{\rm sm}(L)}\).
+
+Now compare cardinalities. Using \(|\ker(G_R\to G_k)|=|G_R|/|G_k|\),
+\(|G_R|\ge R^2\varphi(R)\ge R^3/2^{\omega(q)}\), and \(|G_k|\le k^3\le B(q,C)^3\),
+we obtain for any step \(j\) where \(\norm{\nu_j}_2>q^{-3/2+\zeta}\) and
+\(\norm{\nu_j}_2\le q^\delta\norm{\nu_{j+1}}_2\) (letting \(A,g\) be given
+by Lemma~\ref{lem:bsg} with \(C=q^{12480\delta}\)):
+\[
+ \frac{q^3}{2^{\omega(q)}6^{24L}B(q,C)^{3(e_{\rm sm}(L)+1)}}
+ \le |\ker(G_R\to G_k)|
+ \le |A^{W_L}|
+ \le C^{W_L-1}|A|
+ \le \frac{C^{W_L}}{\norm{\nu_j}_2^2}.
+\]
+Because \(\tau(q),8^{\omega(q)}=q^{o(1)}\), choosing \(\delta=\delta(L,\zeta)>0\)
+sufficiently small makes both
+\(2(c_0+1)C^{1825}\) and \(8^{16}B(q,C)^{96}\) smaller than
+\(q^{1/(8L^2)}\le\min(H,p)\) for all large \(q\) and all \(p\mid Y\) by
+\eqref{eq:large-prime}, while making the product of \(C^{W_L}\) and all
+loss factors on the left at most \(q^{\zeta}\) for all large \(q\). This
+forces \(\norm{\nu_j}_2^2\le q^{-3+\zeta}\), contradicting
+\(\norm{\nu_j}_2>q^{-3/2+\zeta}\). Therefore, for all sufficiently large
+\(q\), every doubling step with \(\norm{\nu_j}_2>q^{-3/2+\zeta}\) must
+satisfy \(\norm{\nu_{j+1}}_2\le q^{-\delta}\norm{\nu_j}_2\). Starting from
+\(\norm{\nu_0}_2\le1\), at most \(n=\lceil(3/2-\zeta)/\delta\rceil\)
+doublings reach \(\norm{\nu_n}_2\le q^{-3/2+\zeta}\), and Young's
+inequality preserves the bound thereafter.
+\end{proof}
+
+\section{Formalization and reproducibility}\label{app:formal}
+The companion Lean~4 development verifies the five conclusions of
+Theorem~\ref{th:typical}, the sublogarithmic whole-word threshold and
+multiplicity bounds of Corollary~\ref{cor:sublog}, and the three claims
+of Corollary~\ref{cor:pricing}. It uses positive reduced numerators,
+one-based digit positions, and the strict cutoff \(b_j>x\log q\).
+For a finite sample, a median has at least half the observations on
+each closed side. These conventions are restated independently from
+standard library primitives in \code{CheckPaperSemantics.lean}.
+
+Every result of Appendix~\ref{app:inverse} and Corollary~\ref{cor:sublog}
+is proved unconditionally in the companion library:
+\begin{itemize}
+\item Lemma~\ref{lem:conductor}: \code{ConductorMixed.lean};
+\item Lemma~\ref{lem:bsg}: \code{WeightedBSG.lean};
+\item Lemma~\ref{lem:dense}: \code{DenseRing.lean} and \code{DenseGroup.lean};
+\item Lemma~\ref{lem:prime-cover}: \code{PrimeWalkShears.lean} and \code{PrimeTorusCover.lean};
+\item Lemma~\ref{lem:tower}: \code{Nonsplit.lean} and \code{NormalLayerTower.lean};
+\item Lemma~\ref{lem:smooth-cover}: \code{SquarefreeSmoothCover.lean};
+\item Theorem~\ref{thm:flattening} and \eqref{eq:rectangle}: \code{GeneralCRTAssemble.lean},
+\code{GeneralBlockSpectrum.lean}, \code{FullModulusCorrelation.lean}, and
+\code{FullModulusTransfer.lean};
+\item Corollary~\ref{cor:sublog}: \code{SublogMaximum.lean}.
+\end{itemize}
+The paper uses Gauss mixing to explain the one-sided limit and a
+martingale estimate for the small digits; the formal proof derives the
+corresponding bounds directly on continued-fraction cylinders.
+
+\begin{samepage}
+The sources use Lean~4.24.0 with pinned \code{mathlib4}. To build and run
+the acceptance checks, execute the following commands in the repository's
+\code{lean} directory:
+\begin{quote}\small
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean CheckMain.lean
+lake env lean CheckPaper.lean
+lake env lean CheckPaperSemantics.lean
+\end{verbatim}
+\end{quote}
+\end{samepage}
+All verified declarations depend only on the standard Lean kernel axioms
+of propositional extensionality (\code{propext}), classical choice
+(\code{Classical.choice}), and quotient soundness (\code{Quot.sound}).
+
+\smallskip
+\noindent\emph{Acknowledgment.} AI tools assisted in developing the
+formal proofs and preparing the manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{ABH} C. Aistleitner, B. Borda and M. Hauke,
+\source{https://doi.org/10.1090/tran/9065}{On the distribution of partial quotients of reduced fractions with fixed denominator},
+\emph{Trans. Amer. Math. Soc.} \textbf{377} (2024), 1371--1408.
+\bibitem{BD} S. Bettin and S. Drappeau,
+\source{https://doi.org/10.1112/plms.12485}{Limit laws for rational continued fractions and value distribution of quantum modular forms},
+\emph{Proc. Lond. Math. Soc.} \textbf{125} (2022), 1377--1425.
+\bibitem{BK} J. Bourgain and A. Kontorovich,
+\source{https://doi.org/10.4007/annals.2014.180.1.3}{On Zaremba's conjecture},
+\emph{Ann. of Math.} \textbf{180} (2014), 137--196.
+\bibitem{BV} J. Bourgain and P. P. Varj\'u,
+\source{https://doi.org/10.1007/s00222-011-0345-4}{Expansion in \(\mathrm{SL}_d(\mathbb Z/q\mathbb Z)\), \(q\) arbitrary},
+\emph{Invent. Math.} \textbf{188} (2012), 151--173.
+\bibitem{Dominant} \texttt{bramble\_trace},
+\source{https://rstation.ai/problems/general/papers/2}{Poisson and stable continued-fraction laws for denominators with a dominant prime factor},
+rStation research note, version 1, November 8, 2026.
+\bibitem{BSG} E. Breuillard, B. Green, R. Guralnick and T. Tao,
+\source{https://doi.org/10.4171/JEMS/533}{Expansion in finite simple groups of Lie type},
+\emph{J. Eur. Math. Soc.} \textbf{17} (2015), 1367--1434.
+\bibitem{Cusick} T. W. Cusick,
+\source{https://doi.org/10.2307/2152945}{Zaremba's conjecture and sums of the divisor function},
+\emph{Math. Comp.} \textbf{61} (1993), 171--176.
+\bibitem{DKMS} O. David, T. Kim, R. Mor and U. Shapira,
+\source{https://doi.org/10.1007/s00029-025-01026-9}{On the rate of convergence of continued fraction statistics of random rationals},
+\emph{Selecta Math. (N.S.)} \textbf{31} (2025), article 33.
+\bibitem{GKR} A. Ghosh, M. Kirsebom and P. Roy,
+\source{https://arxiv.org/abs/1904.07582}{Continued fractions, the Chen--Stein method and extreme value theory},
+\emph{Ergodic Theory Dynam. Systems} \textbf{41} (2021), 461--470.
+\bibitem{Helfgott} H. A. Helfgott,
+\source{https://annals.math.princeton.edu/2008/167-2/p06}{Growth and generation in \(\mathrm{SL}_2(\mathbb Z/p\mathbb Z)\)},
+\emph{Ann. of Math.} \textbf{167} (2008), 601--623.
+\bibitem{Hensley} D. Hensley,
+\source{https://msp.org/pjm/1991/151-2/pjm-v151-n2-p04-p.pdf}{The largest digit in the continued fraction expansion of a rational number},
+\emph{Pacific J. Math.} \textbf{151} (1991), 237--255.
+\bibitem{Korobov} N. M. Korobov,
+\emph{Number-Theoretic Methods in Approximate Analysis},
+Gosudarstv. Izdat. Fiz.-Mat. Lit., Moscow, 1963.
+\bibitem{Levy} P. L\'evy,
+\source{https://www.numdam.org/item/CM_1936__3__286_0/}{Sur le d\'eveloppement en fraction continue d'un nombre choisi au hasard},
+\emph{Compositio Math.} \textbf{3} (1936), 286--303.
+\bibitem{MMS} N. Moshchevitin, B. Murphy and I. Shkredov,
+\source{https://arxiv.org/abs/2212.14646}{On Korobov bound concerning Zaremba's conjecture},
+\emph{Int. Math. Res. Not.} (2026), arXiv:2212.14646.
+\bibitem{Niederreiter} H. Niederreiter,
+\source{https://doi.org/10.1007/BF01559394}{Dyadic fractions with small partial quotients},
+\emph{Monatsh. Math.} \textbf{101} (1986), 309--315.
+\bibitem{Shkredov} I. D. Shkredov,
+\source{https://doi.org/10.1090/mosc/283}{On asymptotic formulae in some sum-product questions},
+\emph{Trans. Moscow Math. Soc.} (2018), 231--281.
+\bibitem{Shulga} N. Shulga,
+\source{https://doi.org/10.1112/blms.13087}{Radical bound for Zaremba's conjecture},
+\emph{Bull. Lond. Math. Soc.} \textbf{56} (2024), 2615--2624.
+\bibitem{Tao} T. Tao,
+\source{https://doi.org/10.1007/s00493-008-2271-7}{Product set estimates for non-commutative groups},
+\emph{Combinatorica} \textbf{28} (2008), 547--594.
+\bibitem{Vardi} I. Vardi,
+\source{https://doi.org/10.1155/S1073792893000017}{Dedekind sums have a limiting distribution},
+\emph{Int. Math. Res. Not.} (1993), no.~1, 1--12.
+\bibitem{Zaremba} S. K. Zaremba,
+\source{https://doi.org/10.1007/BF01295489}{Good lattice points modulo composite numbers},
+\emph{Monatsh. Math.} \textbf{78} (1974), 446--460.
+\end{thebibliography}
+\end{document}

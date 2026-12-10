@@ -1,0 +1,525 @@
+% !TeX program = pdflatex
+\documentclass[a4paper,11pt,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[a4paper,textwidth=153mm,top=24mm,bottom=25mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The first absolute moment and large values of Dedekind sums at a fixed denominator},
+  pdfsubject={First absolute moment and power-threshold tail asymptotics of Dedekind sums},
+  pdfkeywords={Dedekind sums, continued fractions, first absolute moment, short lattice vectors, lattice quadrature}}
+\setcounter{secnumdepth}{2}
+\numberwithin{equation}{section}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{plain}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PN}{\mathbb P_N}
+\newcommand{\EN}{\mathbb E_N}
+\newcommand{\UN}{\mathcal U_N}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\source}[2]{\href{#1}{#2}}
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+
+\begin{document}
+\title[First absolute moment and large values of Dedekind sums]{The first absolute moment and large values\\of Dedekind sums at a fixed denominator}
+\date{December 2026}
+\subjclass[2020]{Primary 11F20, 11K50. Secondary 11N37, 65D30.}
+\keywords{Dedekind sums, continued fractions, first absolute moment, short lattice vectors,
+tail distribution, lattice quadrature}
+\begin{abstract}
+Fix an integer denominator \(N\ge2\) and let the numerator range uniformly
+over the reduced residue classes modulo \(N\). Girstmair and
+Schoi\ss engeier conjectured that the mean absolute value of the
+normalized Dedekind sum \(12s(a,N)\) is asymptotic to
+\((6/\pi^2)\log^2 N\). Our two-sided bounds prove this conjecture and
+show that, for all sufficiently large \(N\), the mean lies strictly below
+this leading term by a deficit of exact order \(\log N\log\log N\). For
+each fixed \(0<\alpha<1\), we also obtain an asymptotic formula for the
+number of reduced numerators with \(|12s(a,N)|>N^\alpha\), derived from a
+uniform two-term tail expansion with power-saving error. Both results
+hold as \(N\to\infty\) along any sequence of integers.
+\end{abstract}
+
+\maketitle
+\markboth{First absolute moment of Dedekind sums}{First absolute moment of Dedekind sums}
+
+\section{Introduction and main results}\label{sec:intro}
+For an integer \(N\ge2\), let \(\UN=\{1\le a<N:\gcd(a,N)=1\}\), write
+\(\PN\) for the uniform probability measure on \(\UN\), and denote the
+corresponding expectation by \(\EN\). We work with the normalized
+Dedekind sum \(S(a,N)=12s(a,N)\), where
+\[
+ s(a,N)=\sum_{j=1}^{N-1}
+ \left(\frac jN-\frac12\right)
+ \left(\left\{\frac{aj}{N}\right\}-\frac12\right),
+\]
+and \(\{x\}\) denotes the fractional part of \(x\). Since
+\(s(N-a,N)=-s(a,N)\), the signed mean vanishes identically. Once absolute
+values are taken, rare numerators producing large positive or negative
+sums dominate the average. Girstmair and Schoi\ss engeier
+\cite[pp.~190--191]{GS} established lower and upper bounds for
+\(\EN\abs{S}\) with leading coefficients \(3/\pi^2\) and \(6/\pi^2\),
+conjectured that the upper bound gives the true asymptotic main term, and
+suggested that the difference between the leading term and the mean might
+be bounded by \(O\bigl(\log N(\log\log N)^k\bigr)\) for some \(k\ge1\).
+Bordignon and Minelli also highlighted this open problem in connection
+with elliptic Dedekind sums (adopting the normalization \(4s\) for the
+classical sum; see \cite[eq.~(6)]{BM}).
+
+\begin{theorem}\label{thm:mean}
+Set \(L=\log N\) and \(\ell=\log L\), using natural logarithms. There
+exists an absolute constant \(C>0\) such that, for all sufficiently large
+integers \(N\),
+\begin{equation}\label{eq:mean}
+ \left(\frac{12}{\pi^2}-o(1)\right)L\ell
+ \ \le\ \frac6{\pi^2}L^2-\EN\abs{S}
+ \ \le\ C L\ell .
+\end{equation}
+\end{theorem}
+
+In particular, \(\EN\abs{S}\sim(6/\pi^2)L^2\) along every sequence
+\(N\to\infty\), and one may take \(k=1\) in the error estimate conjectured
+by Girstmair and Schoi\ss engeier. Whether the normalized deficit
+\(\bigl((6/\pi^2)L^2-\EN\abs{S}\bigr)/(L\ell)\) converges to a limit, and
+what its exact constant would be, remain open.
+
+To see which numerators govern the first moment, it is natural to examine
+power-scale exceedances. For each fixed \(0<\alpha<1\), we obtain
+\[
+ \#\{a\in\UN: \abs{12s(a,N)}>N^\alpha\}
+ \ \sim\ \frac{12(1-\alpha)}{\pi^2}\,
+              \frac{\varphi(N)\log N}{N^\alpha}.
+\]
+Girstmair \cite{G06,G17} established lower bounds of this order for
+\(\alpha>1/3\), and noted in \cite[Section~6]{G17} that for
+\(0<\alpha\le1/3\) the lower bounds then available missed a factor of
+\(\log N\). Theorem~\ref{thm:tails} in Section~\ref{sec:tails} provides a
+uniform two-term tail expansion with a power-saving remainder, from which
+the formula above follows at \(t=N^\alpha\).
+
+\section{Large partial quotients in continued fractions}\label{sec:cf}
+Write \(a/N=[0;b_1,\ldots,b_r]\) in canonical form, so that the last
+partial quotient satisfies \(b_r\ge2\). Put
+\[
+ T=\sum_{i=1}^r b_i,\qquad
+ M=\max_{1\le i\le r} b_i,\qquad
+ C_t=\#\{1\le i\le r:b_i\ge t\}\quad(t\in\mathbb N,\ t\ge1).
+\]
+The Barkan--Hickerson--Knuth formula \cite[eq.~(4)]{G17} implies
+\(\abs{S-\sum_{i=1}^r(-1)^{i-1}b_i}\le5\). Isolating a single occurrence
+of the maximal partial quotient \(M\), the modulus of the alternating sum
+is at least \(M-(T-M)\) and at most \(T\). Consequently,
+\begin{equation}\label{eq:trim}
+ -5\le T-\abs{S}\le 2(T-M)+5,\qquad
+ T-M=\sum_{t=1}^{N}(C_t-1)_+,\quad z_+=\max(z,0).
+\end{equation}
+Indeed, at each integer level \(t\le M\), subtracting one maximal term
+from the \(C_t\) positions reaching \(t\) leaves \((C_t-1)_+\)
+contributions to \(T-M\). Estimating the deficit \(T-\abs{S}\) therefore
+reduces to controlling configurations in which two distinct partial
+quotients simultaneously reach a given height \(t\).
+
+\subsection{Known means and typical values}
+Panov \cite{Panov} and Liehl \cite{Liehl} independently proved that
+\begin{equation}\label{eq:digit-mean}
+ \EN T=\frac6{\pi^2}L^2+O(L).
+\end{equation}
+For any fixed \(A>0\) and \(1\le t\le L^A\), Theorem~5 of Aistleitner,
+Borda and Hauke \cite{ABH}, applied on the interval \([t,N]\) together
+with \(\sum_{j\ge t}\log(1+1/(j(j+2)))\ll1/t\), gives
+\(\EN C_t\ll_A L/t\). Theorems~1 and~6 of \cite{ABH} further yield
+convergence in probability at the typical scale \(L\ell\):
+\begin{equation}\label{eq:typical}
+ \frac{T}{L\ell}\xrightarrow{\PN}\frac{12}{\pi^2},
+ \qquad \frac{S}{L\ell}\xrightarrow{\PN}0 .
+\end{equation}
+Specifically, choosing the deviation parameter equal to \(c\ell\) for any
+fixed \(c>0\) in their tail bounds makes the probability of the
+exceptional set tend to zero.
+
+\subsection{From convergents to lattice vectors}
+For \(a\in\UN\), consider the sublattice
+\[
+ \Lambda_a=\{(u,v)\in\Z^2:v\equiv au\pmod N\}.
+\]
+For each partial quotient \(b_i\) (\(1\le i\le r\)), let \(p/u=p_{i-1}/q_{i-1}\)
+be the preceding convergent to \(a/N\) (starting from \(p_0/q_0=0/1\),
+with formal predecessor denominator \(u_-=q_{-1}=0\)), and set
+\(v=au-Np\). Each resulting vector \((u,v)\in\Lambda_a\) satisfies
+\(u>0\) and \(v\ne0\). Moreover, the slopes \(v/u=a-N(p/u)\) are pairwise
+distinct: even when \(b_1=1\) causes \(q_0=q_1=1\), the numerators
+\(p_0=0\) and \(p_1=1\) differ, while subsequent convergents are strictly
+distinct. Let \(\alpha_i=[b_i;b_{i+1},\ldots,b_r]\) be the \(i\)-th
+complete quotient. Since consecutive convergents have determinant
+\(\pm1\), we have
+\begin{equation}\label{eq:product}
+ \frac{N}{u\abs{v}}=\alpha_i+\frac{u_-}{u},\qquad
+ b_i\le\frac N{u\abs{v}}<b_i+2 .
+\end{equation}
+Here \(0\le u_-/u\le1\) and \(b_i\le\alpha_i<b_i+1\) in all cases. Hence
+any two distinct positions whose partial quotients are at least \(t\)
+produce two linearly independent vectors in \(\Lambda_a\), each satisfying
+\(u\abs{v}\le N/t\).
+
+\section{Pairs of short vectors in the same lattice}\label{sec:pairs}
+Let \(P_N(X)\) denote the total number, summed over all \(a\in\UN\), of
+ordered pairs of linearly independent vectors \((u,v),(w,z)\in\Lambda_a\)
+satisfying \(u,w>0\), \(vz\ne0\), and \(u\abs{v},w\abs{z}\le X\).
+
+\begin{lemma}\label{lem:pairs}
+For every fixed \(\epsilon>0\),
+\begin{align}
+ P_N(X)&\ll_\epsilon N^\epsilon X^2/N &&(1\le X\le N/4),\label{eq:pairs-coarse}\\
+ P_N(X)&\ll (X^2/N)\log^6(2N) &&(N^{3/4}\le X\le N/4).\label{eq:pairs-log}
+\end{align}
+\end{lemma}
+\begin{proof}
+Two vectors in \(\Lambda_a\) have determinant divisible by \(N\), and we
+first account for how many multipliers \(a\in\UN\) can share a given pair
+of vectors. Put \(g=\gcd(u,w,N)\). The congruences \(v\equiv au\) and
+\(z\equiv aw\pmod N\) imply \(g\mid v\) and \(g\mid z\). Divide all four
+coordinates by \(g\) to obtain \(u',v',w',z'\), and set \(Q=N/g\),
+\(H=X/g^2\). Since \(\gcd(u',w',Q)=1\), B\'ezout's identity shows that
+\(u'a\equiv v'\pmod Q\) and \(w'a\equiv z'\pmod Q\) determine at most one
+residue class \(a\bmod Q\), which admits at most \(g\) lifts modulo \(N\).
+
+If \(H<1\), the count for this \(g\) is empty. Otherwise, let \(B(Q,H)\)
+count the integer quadruples \((u',v',w',z')\) with \(u',w'>0\),
+\(v'z'\ne0\), \(u'\abs{v'}\le H\), \(w'\abs{z'}\le H\),
+\(Q\mid(u'z'-w'v')\), and \(u'z'-w'v'\ne0\). Put \(V=H^2/Q\), and order
+the two positive cross-products \(u'\abs{z'}\) and \(w'\abs{v'}\) as
+\(m\ge n\ge1\). Then \(mn=(u'\abs{v'})(w'\abs{z'})\le H^2\). Writing
+\(\abs{u'z'-w'v'}=kQ\) with \(k\ge1\), we have \(kQ=m+n\) or \(kQ=m-n\)
+according to the signs of \(v',z'\). In either case \(m\ge kQ/2\),
+\(n\le 2V/k\), and \(k\le 2V\). Given \(k\) and \(n\), there are at most
+two choices \(kQ\pm n\) for \(m\); given \(m\) and \(n\), factoring them
+into coordinates yields \(O(\tau(m)\tau(n))\) quadruples, where \(\tau\)
+is the divisor function. Hence
+\begin{equation}\label{eq:divisors}
+ B(Q,H)\ll
+ \sum_{1\le k\le2V}\ \sum_{1\le n\le2V/k}
+ \tau(n)\sum_{\substack{m=kQ\pm n\\m>0}}\tau(m),
+\end{equation}
+and \(B(Q,H)=0\) when \(2V<1\). Since \(H\le Q/4\), we have
+\(m,n\ll Q^2\); using \(\tau(j)\ll_\epsilon j^\epsilon\) and summing
+harmonically over \(k\) gives \(B(Q,H)\ll_\epsilon Q^\epsilon V\).
+
+Write \(W=X^2/N\), so \(V=W/g^3\). Multiplying by the lift multiplicity
+\(g\) and summing over \(g\mid N\) proves \eqref{eq:pairs-coarse} via
+\(\sum_{g\ge1}g^{-2}<\infty\). In the range \eqref{eq:pairs-log} we have
+\(W\ge N^{1/2}\). Taking \(\epsilon=1/24\) in the coarse bound shows that
+divisors \(g>N^{1/12}\) contribute at most
+\(O\bigl(WN^{1/24}\sum_{g>N^{1/12}}g^{-2}\bigr)=O(W)\). Every remaining
+divisor \(g\le N^{1/12}\) satisfies \(Q^{1/4}\le N^{1/4}\le V\le Q/16\).
+
+Put \(J=\log(2Q)\) and split \eqref{eq:divisors} into two ranges,
+applying Shiu's Brun--Titchmarsh theorem \cite[Theorem~1]{Shiu} to each:
+for \(\gcd(b,q)=1\), \(x^{1/32}\le y\le x\), and \(q<y^{1-1/32}\),
+\begin{equation}\label{eq:shiu}
+ \sum_{\substack{x-y<j\le x\\j\equiv b\bmod q}} f(j)
+ \ll \frac{y}{\varphi(q)}\bigl(\log(2x)\bigr)^{h-1},
+ \qquad (f,h)=(\tau,2)\text{ or }(\tau^2,4).
+\end{equation}
+
+First fix \(n\le\sqrt V\), and set \(K=\lceil2V/n\rceil\),
+\(d_0=\gcd(n,Q)\), \(q=Q/d_0\). Then \(K\ge\sqrt V\ge Q^{1/8}\) and
+\(n<Q\). By submultiplicativity \(\tau(d_0j)\le\tau(d_0)\tau(j)\), it
+suffices to sum \(\tau(j)\) over the coprime residue classes
+\(\pm n/d_0\bmod q\). Taking \(x=y=(K+2)q\) covers all positive integers
+\(kq\pm n/d_0\) with \(1\le k\le K\). For large \(Q\), \(x\ll Q^2\) and
+\(y/q>Q^{1/8}>x^{1/32}\), so \eqref{eq:shiu} applies. Using
+\(q/\varphi(q)\ll\log(2q)\) bounds the \(k\)-sum by
+\(O(\tau(d_0)KJ^2)\). Since \(\tau(d_0)\le\tau(n)\) and
+\(\tau(n)^2\le\tau_4(n)\), summing over \(n\) yields
+\begin{equation}\label{eq:short-n}
+ O\!\left(VJ^2\sum_{n\le\sqrt V}\frac{\tau(n)^2}{n}\right)=O(VJ^6).
+\end{equation}
+
+When \(n>\sqrt V\), fix instead \(k\le 2\sqrt V\) and put \(Y=2V/k\), so
+\(\sqrt V\le Y\le Q/8\). As \(1\le n\le Y\), the integers \(kQ\pm n\) lie
+in intervals of length \(O(Y)\) beside \(kQ\) with right endpoints
+\(\ll Q^2\) and lengths \(\gg Q^{1/8}\). Applying \eqref{eq:shiu} with
+\(q=1\) and \(f=\tau^2\), Cauchy--Schwarz gives
+\[
+ \sum_{n\le Y}\tau(n)\tau(kQ\pm n)
+ \le\left(\sum_{n\le Y}\tau(n)^2
+             \sum_{n\le Y}\tau(kQ\pm n)^2\right)^{1/2}\ll YJ^3.
+\]
+Summing over \(k\le 2\sqrt V\) contributes \(O(VJ^4)\), which combined
+with \eqref{eq:short-n} gives \(B(Q,H)\ll VJ^6\). Multiplying by \(g\)
+and summing over \(g\mid N\) proves \eqref{eq:pairs-log}.
+\end{proof}
+
+\smallskip\noindent\emph{An elementary bound on the logarithmic power.}
+Theorem~\ref{thm:mean} requires only some fixed power of \(J\) in
+\eqref{eq:pairs-log}, which admits a self-contained elementary proof
+without invoking \eqref{eq:shiu}. Put \(y_0=Q^{1/32}\). Any integer
+\(j\le 3Q^2\) has \(O(1)\) prime factors exceeding \(\sqrt{y_0}\),
+counted with multiplicity; multiplying the remaining prime factors greedily
+into groups until a product reaches \(\sqrt{y_0}\) partitions them into
+\(O(1)\) divisors of size at most \(y_0\). Selecting a group with the
+most divisors shows that \(\tau(j)^2\ll\sum_{h\mid j,\,h\le y_0}\tau(h)^A\)
+for an absolute integer \(A\). In any primitive progression \(ai+b\) of
+length \(K\gg Q^{1/8}\), at most \(K/h+1\) terms are divisible by \(h\).
+Using the pointwise inequality \(\tau(h)^A\le\tau_{2^A}(h)\) (proved prime
+by prime by encoding an \(A\)-tuple of exponents \(0\le e_r\le e\) via the
+subset of coordinates reaching each level \(1\le s\le e\)) and summing
+over \(h\le y_0\) bounds the progression sum by \(O(KJ^{O(1)})\), after
+which one simply increases the cutoff exponent \(10\) below accordingly.
+
+\section{The first absolute moment}\label{sec:mean-proof}
+\begin{proof}[Proof of Theorem~\ref{thm:mean}]
+Set \(U_0=\lfloor L^{10}\rfloor\), so \(4<U_0<N^{1/4}\) for large \(N\),
+and sum \eqref{eq:trim} over \(1\le t\le N\). For \(t\le U_0\), the first
+moment bound \(\EN C_t\ll L/t\) gives
+\begin{equation}\label{eq:small-t}
+ \sum_{t\le U_0}\EN(C_t-1)_+
+ \le\sum_{t\le U_0}\EN C_t\ll L\sum_{t\le U_0}\frac1t\ll L\ell.
+\end{equation}
+For \(t>U_0\), use \((C_t-1)_+\le C_t(C_t-1)\). Because \eqref{eq:product}
+maps distinct continued-fraction positions to linearly independent short
+vectors in \(\Lambda_a\), we have
+\(\EN[C_t(C_t-1)]\le P_N(N/t)/\varphi(N)\). Using
+\(N/\varphi(N)\le\zeta(2)\prod_{p\mid N}(1+1/p)\ll\log(2N)\) and
+\eqref{eq:pairs-log}, we obtain
+\[
+ \sum_{U_0<t\le N^{1/4}}\EN(C_t-1)_+
+ \ll L^7\sum_{t>U_0}t^{-2}\ll L^7/U_0 = o(1).
+\]
+For \(t>N^{1/4}\), applying \eqref{eq:pairs-coarse} with \(\epsilon=1/16\)
+contributes \(O(N^{1/16}L\,N^{-1/4})=o(1)\). Consequently,
+\begin{equation}\label{eq:trimmed-mean}
+ \EN(T-M)\ll L\ell,\qquad
+ \EN(T-\abs{S})\le 2\EN(T-M)+5\ll L\ell .
+\end{equation}
+
+For the reverse inequality, set \(Y_N=(T-\abs{S}+5)/(L\ell)\). By
+\eqref{eq:trim}, \(Y_N\ge0\), and by \eqref{eq:typical},
+\(Y_N\xrightarrow{\PN}12/\pi^2\). For every \(0<\eta<12/\pi^2\),
+Markov's inequality gives
+\(\EN Y_N\ge(12/\pi^2-\eta)\PN(Y_N\ge12/\pi^2-\eta)\to 12/\pi^2-\eta\).
+Letting \(\eta\downarrow0\) yields
+\[
+ \liminf_{N\to\infty}\frac{\EN(T-\abs{S})}{L\ell}\ge\frac{12}{\pi^2}.
+\]
+By \eqref{eq:digit-mean}, \((6/\pi^2)L^2-\EN\abs{S}\) differs from
+\(\EN(T-\abs{S})\) by \(O(L)\), which combined with
+\eqref{eq:trimmed-mean} proves \eqref{eq:mean}.
+\end{proof}
+
+A permutation sum gives an equivalent formulation in lattice quadrature.
+Let \(r_j\) be the least nonnegative residue of \(aj\bmod N\), and set
+\(U_j=(j+1/2)/N\), \(V_j=(r_j+1/2)/N\) for \(0\le j<N\). For \(d>0\),
+write \(\widehat P=(d/N)\sum_{j=0}^{N-1}U_jV_j\) and \(P=d/4\). Expanding
+the product (see Appendix~\ref{sec:pricing}) gives
+\begin{equation}\label{eq:midpoint}
+ \widehat P-P=\frac dN\left(s(a,N)+\frac{N-1}{4N}\right).
+\end{equation}
+Since \(\abs{\abs{x+c}-\abs{x}}\le\abs{c}\), the deterministic shift
+alters the mean absolute error by at most \(d/(4N)\), so
+\begin{equation}\label{eq:midpoint-mean}
+ \frac{d L^2}{2\pi^2 N}-\EN\abs{\widehat P-P}
+ =\frac{d}{12N}\left(\frac6{\pi^2}L^2-\EN\abs{S}+O(1)\right).
+\end{equation}
+
+\section{Large-value distribution at power thresholds}\label{sec:tails}
+For each \(a\in\UN\), define the minimum coordinate product
+\[
+ \rho_a=\min\{u\abs{v}:(u,v)\in\Lambda_a,\ u>0,\ v\ne0\}.
+\]
+Call the shortest nonzero vector of \(\Lambda_a\) along an open ray a
+\emph{\(\Lambda_a\)-primitive vector} (when \(N\) is composite, its two
+integer coordinates may still share a divisor). Let \(A_N(X)\) be the
+total number, summed over all \(a\in\UN\), of \(\Lambda_a\)-primitive
+vectors satisfying \(u>0\), \(v\ne0\) (counting both signs of \(v\)), and
+\(u\abs{v}\le X\). Because \(\rho_a\) is attained at a
+\(\Lambda_a\)-primitive vector and any two distinct \(\Lambda_a\)-primitive
+vectors in \(\Lambda_a\) are linearly independent, inclusion--exclusion
+gives
+\begin{equation}\label{eq:union}
+ 0\le A_N(X)-\#\{a\in\UN:\rho_a\le X\}\le P_N(X).
+\end{equation}
+
+\subsection{Counting primitive vectors}
+For real \(z>1\), weight each \(\Lambda_a\)-primitive vector by
+\((u\abs{v})^{-z}\) and sum over the vectors and over \(a\in\UN\). The
+resulting Dirichlet series factors as
+\begin{equation}\label{eq:euler}
+ 2\frac{\zeta(z)^2}{\zeta(2z)}H_N(z),\qquad
+ H_N(z)=\prod_{p^e\parallel N}H_{p,e}(z).
+\end{equation}
+To evaluate the local factor, fix positive integers \(u,v\). The
+congruence \(au\equiv v\pmod N\) admits a solution \(a\in\UN\) if and only
+if \(\gcd(u,N)=\gcd(v,N)=:g\). Writing \(u=gi\) and \(v=gj\) with
+\(\gcd(ij,N/g)=1\), the solution modulo \(N/g\) is unique and lifts to
+exactly \(\varphi(N)/\varphi(N/g)\) units modulo \(N\). Summing over
+\(g\mid N\) gives the Dirichlet series of all positive-quadrant vectors in
+\(\bigsqcup_{a\in\UN}\Lambda_a\). Along each open ray in \(\Lambda_a\),
+summing over positive integer multiples multiplies the primitive weight by
+\(\sum_{k\ge1}k^{-2z}=\zeta(2z)\). Dividing by \(\zeta(2z)\) and doubling
+to include negative \(v\) yields \eqref{eq:euler}, with
+\begin{align*}
+ H_{p,e}(z)
+  &= (1-p^{-z})^2\sum_{i=0}^{e-1}p^{i(1-2z)}
+       +(1-p^{-1})p^{e(1-2z)}\\
+  &= 1-p^{-1}
+        +\frac{(1-p^{1-z})^2}{p}\sum_{i=0}^{e-1}p^{i(1-2z)} .
+\end{align*}
+Because \((1-p^{1-z})^2\) vanishes to second order at \(z=1\), every prime
+power satisfies \(H_{p,e}(1)=1-p^{-1}\) and \(H'_{p,e}(1)=0\), whence
+\begin{equation}\label{eq:euler-at-one}
+ H_N(1)=\frac{\varphi(N)}{N},\qquad H'_N(1)=0
+\end{equation}
+identically for every integer \(N\ge2\). Write the finite Dirichlet
+polynomial as \(H_N(z)=\sum_j c_j j^{-z}\). Bounding each local factor at
+\(\Re z=1/2\) gives
+\[
+ \sum_j\abs{c_j}j^{-1/2}
+ \le\prod_{p^e\parallel N}\bigl(e(1+p^{-1/2})^2+1\bigr)
+ \le 4^{\omega(N)}\tau(N)
+ \ll_\epsilon N^\epsilon .
+\]
+
+Set \(c_*=2\gamma-1-2\zeta'(2)/\zeta(2)\), where \(\gamma\) is Euler's
+constant. Convolving Dirichlet's hyperbola asymptotic
+\(\sum_{n\le x}\tau(n)=x(\log x+2\gamma-1)+O(\sqrt x)\) with
+\(\mu(h)\) over \(h\le\sqrt x\), and using
+\(\sum_{h\ge1}\mu(h)/h^2=1/\zeta(2)\) and
+\(\sum_{h\ge1}\mu(h)\log h/h^2=\zeta'(2)/\zeta(2)^2\), gives
+\begin{equation}\label{eq:omega}
+ \sum_{j\le x}2^{\omega(j)}
+   =\frac{x}{\zeta(2)}(\log x+c_*)+O\bigl(\sqrt x\log(2x)\bigr),
+   \qquad x\ge1 .
+\end{equation}
+Convolving \eqref{eq:omega} with \(c_j\), extending the main-term sums to
+\(j>X\) via \(t(1+\abs{\log t})\ll\sqrt t\) for \(0<t\le1\) at cost
+\(O_\epsilon(N^\epsilon\sqrt X)\), and noting that the \(H'_N(1)\) term
+vanishes by \eqref{eq:euler-at-one}, we obtain from \eqref{eq:union} and
+\eqref{eq:pairs-coarse}, for \(1\le X\le N/4\),
+\begin{equation}\label{eq:rho}
+ \#\{a\in\UN:\rho_a\le X\}
+ =\frac{2\varphi(N)}{N\zeta(2)}X(\log X+c_*)
+ +O_\epsilon\!\left(N^\epsilon
+       \left(\sqrt X\log(2X)+\frac{X^2}{N}\right)\right).
+\end{equation}
+When \(2X^2<N\), any two vectors with \(u\abs{v}\le X\) have determinant
+strictly smaller than \(N\) in modulus, so they must be collinear and the
+difference on the left of \eqref{eq:union} vanishes identically.
+
+\subsection{Tail probabilities for partial quotients and Dedekind sums}
+\begin{theorem}\label{thm:tails}
+Fix \(0<\delta<1/2\). There exists \(\eta_\delta>0\) such that uniformly
+for \(N^\delta\le t\le N^{1-\delta}\) and \(Z\in\{M,T,\abs{S}\}\),
+\begin{equation}\label{eq:tail}
+ \PN(Z\ge t)=\frac{2}{\zeta(2)t}
+ \left(\log\frac Nt+c_*+O_\delta(N^{-\eta_\delta})\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Suppose \(\rho_a<N/2\), choose a \(\Lambda_a\)-primitive vector \((u,v)\)
+attaining \(\rho_a\), and set \(p=(au-v)/N\in\Z\). Because
+\((u,p)\mapsto(u,au-Np)\) is a lattice isomorphism \(\Z^2\xrightarrow{\sim}\Lambda_a\),
+\(\Lambda_a\)-primitivity of \((u,v)\) is equivalent to \(\gcd(p,u)=1\).
+Moreover,
+\[
+ \left|\frac aN-\frac pu\right|=\frac{\abs{v}}{Nu}<\frac1{2u^2}.
+\]
+By Legendre's criterion, \(p/u\) is a convergent to \(a/N\) (including
+\(0/1\) or \(1/1\) when \(u=1\)). The extra penultimate convergent unique
+to the noncanonical expansion \([0;b_1,\ldots,b_r-1,1]\) has denominator
+at least \(N/2\), hence nonzero coordinate product \(u\abs{v}\ge N/2\);
+thus \(p/u\) is a convergent of the canonical expansion, and
+\eqref{eq:product} gives \(M\le N/\rho_a<M+2\). Substituting \(X=N/t\) and
+\(X=N/(t+2)\) into \eqref{eq:rho} establishes \eqref{eq:tail} for \(Z=M\),
+since both \(t\) and \(N/t\) are at least \(N^\delta\).
+
+Put \(h=t^{2/3}\). Unless at least two partial quotients of \(a/N\) reach
+\(h\), Fibonacci growth of the convergent denominators (\(r\ll\log N\))
+implies that both \(T-M\) and \(\abs{\abs{S}-M}\) are \(O(h\log N+1)\).
+By \eqref{eq:pairs-coarse}, the exceptional set where two digits reach
+\(h\) has probability \(O_\epsilon(N^\epsilon t^{-4/3})\), absorbing
+\(N/\varphi(N)\). Outside this set, shifting the threshold \(t\) by
+\(\pm O(h\log N+1)\) in the tail formula for \(M\) (applied on a slightly
+wider power interval) alters the probability multiplied by \(t\) by at
+most \(O(t^{-1/3}\log^2 N)\). Choosing \(\epsilon\) sufficiently small
+absorbs both errors into \(O_\delta(N^{-\eta_\delta})\). Specializing to
+\(t=N^\alpha\) and bracketing the strict inequality between \(t\) and
+\(t+1\) yields the counting asymptotic stated in Section~\ref{sec:intro}.
+\end{proof}
+
+\appendix
+\section{A midpoint lattice quadrature example and verification}\label{sec:pricing}
+Consider two assets whose terminal prices under a risk-neutral measure are
+independent with continuous marginal distributions. Passing to their
+marginal quantiles \(U,V\) yields two independent uniform variables on
+\((0,1)\). With discount factor \(d>0\), a contract paying \(UV\) at
+maturity has fair value \(P=d\,\mathbb E[UV]=d/4\). The rank-one midpoint
+lattice rule evaluates the payoff on the \(N\) pairs
+\(\bigl((j+1/2)/N,(r_j+1/2)/N\bigr)\) (\(0\le j<N\)), where
+\(r_j=aj\bmod N\) is the least nonnegative residue. Because
+\(r_0,\ldots,r_{N-1}\) permutes \(0,\ldots,N-1\), we have
+\(\sum_j r_j=\sum_j j=N(N-1)/2\) and
+\(s(a,N)=N^{-2}\sum_{j=0}^{N-1}jr_j-(N-1)/4\); substituting this into
+\(\widehat P=dN^{-3}\sum_j(j+1/2)(r_j+1/2)\) yields \eqref{eq:midpoint}.
+For \(N=7\) and \(a=2\), the residues \(0,2,4,6,1,3,5\) give
+\(\sum_j jr_j=77\), \(s(2,7)=1/14\), and pricing error \(2d/49\).
+
+When the multiplier \(a\) is drawn uniformly from \(\UN\),
+Theorem~\ref{thm:mean} and \eqref{eq:midpoint-mean} show that the mean
+absolute error has leading term \(d\log^2 N/(2\pi^2 N)\) and falls below
+this leading term by exact order \(d\log N\log\log N/N\). Likewise, since
+\(12N\abs{\widehat P-P}/d\) differs from \(\abs{S}\) by at most \(3\),
+Theorem~\ref{thm:tails} applies verbatim to this normalized quadrature
+error throughout \(N^\delta\le t\le N^{1-\delta}\).
+
+\smallskip
+\noindent\emph{Finite and formal checks.}
+Running \code{python code/verify.py} checks the sawtooth sum, the
+Barkan--Hickerson--Knuth alternating identity, the trimmed-sum layer
+formula, and the midpoint identity across all \(11{,}229\) coprime pairs
+for \(2\le N\le192\), together with \(14{,}026\) short-vector collisions
+and \(80\) prime-power local Euler factors \(H_{p,e}(z)\) and their
+derivatives at \(z=1\). In the companion Lean~4 library,
+\code{Digits.lean}, \code{BarkanExact.lean}, \code{Midpoint.lean},
+\code{Collision.lean}, and \code{EulerFactor.lean} unconditionally
+formalize these finite algebraic and Dirichlet-factor identities, while
+\code{Moment.lean} (\code{firstMoment_of_estimates}) formalizes the
+deduction of \eqref{eq:mean} from \eqref{eq:digit-mean},
+\eqref{eq:typical}, and \eqref{eq:trimmed-mean}.
+
+\smallskip
+\noindent\emph{Acknowledgment.} AI tools assisted in developing the
+formal proofs and preparing the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{ABH} C. Aistleitner, B. Borda and M. Hauke,
+\source{https://doi.org/10.1090/tran/9065}{On the distribution of partial quotients of reduced fractions with fixed denominator},
+\emph{Trans. Amer. Math. Soc.} \textbf{377} (2024), 1371--1408.
+\bibitem{BM} M. Bordignon and P. Minelli,
+\source{https://arxiv.org/abs/2604.17077}{The limiting distribution of elliptic Dedekind sums},
+arXiv:2604.17077 (2026).
+\bibitem{G06} K. Girstmair,
+\source{https://doi.org/10.1016/j.jnt.2005.10.005}{Continued fractions and Dedekind sums: Three-term relations and distribution},
+\emph{J. Number Theory} \textbf{119} (2006), 66--85.
+\bibitem{G17} K. Girstmair,
+\source{https://arxiv.org/abs/1710.01677}{On the distribution of Dedekind sums},
+\emph{Surv. Math. Appl.} \textbf{13} (2018), 251--263.
+\bibitem{GS} K. Girstmair and J. Schoi\ss engeier,
+\source{https://doi.org/10.4064/aa116-2-6}{On the arithmetic mean of Dedekind sums},
+\emph{Acta Arith.} \textbf{116} (2005), 189--198.
+\bibitem{Liehl} B. Liehl,
+\source{https://doi.org/10.1007/BF01192762}{\"Uber die Teilnenner endlicher Kettenbr\"uche},
+\emph{Arch. Math. (Basel)} \textbf{40} (1983), 139--147.
+\bibitem{Panov} A. A. Panov,
+\source{https://www.mathnet.ru/eng/rm3789}{Averages over elements of a certain class of finite continued fractions},
+\emph{Russian Math. Surveys} \textbf{35} (1980), no.~4, 182--183.
+\bibitem{Shiu} P. Shiu,
+\source{https://doi.org/10.1515/crll.1980.313.161}{A Brun--Titchmarsh theorem for multiplicative functions},
+\emph{J. Reine Angew. Math.} \textbf{313} (1980), 161--170.
+\end{thebibliography}
+\end{document}

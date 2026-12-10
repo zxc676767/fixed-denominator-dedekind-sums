@@ -1,0 +1,21 @@
+# Lean / Lake build artifacts
+.lake/
+build/
+
+# LaTeX intermediate files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+
+# Python & OS files
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
