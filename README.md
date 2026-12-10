@@ -5,10 +5,10 @@ This repository contains two companion articles on the distribution and moment a
 ## Manuscripts
 
 1. **[A Cauchy law for Dedekind sums at a fixed denominator](manuscripts/fixed-denominator-dedekind-sums.pdf)** ([LaTeX source](manuscripts/fixed-denominator-dedekind-sums.tex))
-   - **Theorem 1.1 (Fixed-denominator limit laws):** For an integer denominator $q \ge 2$ and $a$ drawn uniformly from the reduced residues $`\mathcal{U}_q = \{1 \le a < q : \gcd(a,q)=1\}`$, along *every* sequence of integers $q \to \infty$:
+   - **Theorem 1.1 (Fixed-denominator limit laws):** For an integer denominator $q \ge 2$ and $a$ drawn uniformly from the reduced residues $`\mathcal{U}_q = \{1 \le a \lt q : \gcd(a,q)=1\}`$, along *every* sequence of integers $q \to \infty$:
      - $2\pi s(a,q)/\log q$ converges in distribution to a standard Cauchy variable;
      - large partial quotients $b_j / \log q$ marked by position parity $(-1)^{j-1}$ converge jointly to independent Poisson processes of intensity $\frac{6}{\pi^2} \frac{dy}{y^2}$ per parity;
-     - the exceedance count $`C_q(x) = \#\{j : b_j > x\log q\}`$ converges in distribution and in all factorial moments to $\mathrm{Pois}(12/(\pi^2 x))$, and the maximal partial quotient $M(a/q) = \max_j b_j$ satisfies $\mathbb{P}_q(M(a/q) \le x\log q) \to e^{-12/(\pi^2 x)}$.
+     - the exceedance count $`C_q(x) = \#\{j : b_j \gt x\log q\}`$ converges in distribution and in all factorial moments to $\mathrm{Pois}(12/(\pi^2 x))$, and the maximal partial quotient $M(a/q) = \max_j b_j$ satisfies $\mathbb{P}_q(M(a/q) \le x\log q) \to e^{-12/(\pi^2 x)}$.
    - **Corollary 1.2 (Universal sublogarithmic partial quotients):** There exists a single threshold sequence $T(q) \to \infty$ with $T(q)/\log q \to 0$ such that $`\#\{a \in \mathcal{U}_q : M(a/q) \le T(q)\} \ge \varphi(q)/(1+\log q)`$ for *every* integer $q \ge 2$ (in particular, at least $q^{1-\varepsilon}$ reduced numerators for all sufficiently large $q$).
    - **Corollary 5.1 (Midpoint lattice quadrature):** Exact finite error identity, Cauchy error limit law, and asymptotic sample median absolute error $m_q \sim \frac{d\log q}{2\pi q}$ for rank-one midpoint lattice rules on a product payoff.
    - **Appendix A:** Self-contained finite-group proof of all-modulus $\ell^2$-flattening and high-dimension spectral contraction for the short-translation walk on $\mathrm{SL}_2(\mathbb{Z}/q\mathbb{Z})$.
@@ -23,7 +23,7 @@ This repository contains two companion articles on the distribution and moment a
    - **Theorem 5.1 (Power-threshold tail expansion):** Uniform two-term asymptotic expansion with power-saving remainder for $\mathbb{P}_N(Z \ge t)$ across $N^\delta \le t \le N^{1-\delta}$ for $`Z \in \{M, \sum_i b_i, |12s(a,N)|\}`$, implying
 
      ```math
-     \#\{a \in \mathcal{U}_N : |12s(a,N)| > N^\alpha\} \sim \frac{12(1-\alpha)}{\pi^2}\,\frac{\varphi(N)\log N}{N^\alpha} \qquad (0 < \alpha < 1).
+     \#\{a \in \mathcal{U}_N : |12s(a,N)| \gt N^\alpha\} \sim \frac{12(1-\alpha)}{\pi^2}\,\frac{\varphi(N)\log N}{N^\alpha} \qquad (0 \lt \alpha \lt 1).
      ```
 
 ## Repository Structure
