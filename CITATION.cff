@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Fixed-Denominator Dedekind Sums: Limit Laws, First Moment, and Lean 4 Formalization"
+message: "If you use these manuscripts, the Lean 4 formalization, or the verification code, please cite this repository."
+type: software
+version: 1.0.0
+date-released: 2026-12-30
+repository-code: "https://github.com/zxc676767/fixed-denominator-dedekind-sums"
+url: "https://github.com/zxc676767/fixed-denominator-dedekind-sums"
+license: Apache-2.0
+authors:
+  - name: "The Authors (zxc676767)"
+keywords:
+  - Dedekind sums
+  - continued fractions
+  - Cauchy distribution
+  - Poisson limit law
+  - first absolute moment
+  - Zaremba conjecture
+  - Lean 4
+  - formal verification
+abstract: >-
+  Two companion manuscripts on fixed-denominator Dedekind sums and continued-fraction
+  partial quotients (establishing the all-modulus Cauchy limit law, parity-marked joint
+  Poisson law, factorial moments, universal sublogarithmic partial-quotient bounds,
+  midpoint lattice quadrature medians, and the Girstmair-Schoissengeier first absolute
+  moment conjecture with power-threshold tail asymptotics), together with a complete
+  axiom-audited Lean 4 formalization (316 modules) and exact finite Python verification scripts.

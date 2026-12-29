@@ -1,0 +1,23 @@
+{
+  "title": "Fixed-Denominator Dedekind Sums: Limit Laws, First Moment, and Lean 4 Formalization",
+  "description": "Two companion manuscripts on fixed-denominator Dedekind sums and continued fractions (all-modulus Cauchy and parity-marked Poisson limit laws, universal sublogarithmic partial quotients, midpoint lattice quadrature medians, and the Girstmair-Schoissengeier first absolute moment conjecture with power-threshold tail asymptotics), together with a complete Lean 4.24.0 formalization (316 library modules) and finite verification scripts. Initial public GitHub release on December 10, 2026.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "zxc676767"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Dedekind sums",
+    "continued fractions",
+    "Cauchy distribution",
+    "Poisson limit",
+    "first absolute moment",
+    "Zaremba conjecture",
+    "SL2(Z/qZ) flattening",
+    "Lean 4",
+    "formal mathematics"
+  ],
+  "access_right": "open"
+}

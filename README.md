@@ -69,3 +69,7 @@ python code/typical_scale.py --draws 12000 32 128 512
 
 - **Lean 4 formalization and verification code (`lean/`, `code/`):** Licensed under the [Apache License 2.0](LICENSE).
 - **Manuscripts (`manuscripts/`):** Licensed under the [Creative Commons Attribution 4.0 International (CC BY 4.0)](manuscripts/LICENSE) license.
+
+## Citation and Archiving
+
+The initial public release of the manuscripts and Lean 4 formalization was published to this repository on **December 10, 2026** (commit `965e447`). Citation and Zenodo archiving metadata are provided in [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json). Release archives, compiled PDFs, arXiv source packages, and SHA-256 checksums are attached to the [GitHub Releases](https://github.com/zxc676767/fixed-denominator-dedekind-sums/releases).

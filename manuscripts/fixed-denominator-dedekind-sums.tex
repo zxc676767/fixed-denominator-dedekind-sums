@@ -222,6 +222,23 @@ the alternating sum, and our arithmetic decorrelation holds along every
 denominator sequence, including pure prime powers such as \(q=7^m\) and
 smooth moduli such as primorials and factorials.
 
+\emph{Note on concurrent work.} Following the initial public release of
+our manuscript and Lean~4 formalization on December 10, 2026, two
+independent preprints appeared on the arXiv removing the denominator
+averaging in related fixed-denominator limit laws: Kim and Lee \cite{KL}
+establish fixed-denominator central limit theorems for continued-fraction
+lengths and modular symbols, and El-Baz, Str\"ombergsson and Wu \cite{EBW}
+independently obtain the fixed-denominator Cauchy law for Dedekind sums
+and Poisson convergence of large partial quotients via power-saving
+estimates for bilinear forms in Kloosterman sums over short intervals.
+Our proof proceeds by a different route---combining a self-contained
+finite-group \(\ell^2\)-flattening argument for the short-translation walk
+on \(\SL(\Z/q\Z)\) with two-ended continued-fraction stopping---and
+additionally establishes parity-marked joint Poisson convergence, all
+falling factorial moments, the universal sublogarithmic partial-quotient
+bound of Corollary~\ref{cor:sublog}, and a complete machine-checked
+Lean~4 formalization of all main results.
+
 At a single denominator the two ends of the expansion determine one
 another through a modular inverse. Sections~\ref{sec:ends}
 and~\ref{sec:poisson} show how their large digits nevertheless acquire
@@ -1427,6 +1444,9 @@ rStation research note, version 1, November 8, 2026.
 \bibitem{DKMS} O. David, T. Kim, R. Mor and U. Shapira,
 \source{https://doi.org/10.1007/s00029-025-01026-9}{On the rate of convergence of continued fraction statistics of random rationals},
 \emph{Selecta Math. (N.S.)} \textbf{31} (2025), article 33.
+\bibitem{EBW} D. El-Baz, A. Str\"ombergsson and H. Wu,
+\source{https://arxiv.org/abs/2612.39726}{The Cauchy distribution of fixed-denominator Dedekind sums},
+arXiv:2612.39726 (December 2026).
 \bibitem{GKR} A. Ghosh, M. Kirsebom and P. Roy,
 \source{https://arxiv.org/abs/1904.07582}{Continued fractions, the Chen--Stein method and extreme value theory},
 \emph{Ergodic Theory Dynam. Systems} \textbf{41} (2021), 461--470.
@@ -1436,6 +1456,9 @@ rStation research note, version 1, November 8, 2026.
 \bibitem{Hensley} D. Hensley,
 \source{https://msp.org/pjm/1991/151-2/pjm-v151-n2-p04-p.pdf}{The largest digit in the continued fraction expansion of a rational number},
 \emph{Pacific J. Math.} \textbf{151} (1991), 237--255.
+\bibitem{KL} T. Kim and J. Lee,
+\source{https://arxiv.org/abs/2612.32020}{Fixed denominator central limit theorems},
+arXiv:2612.32020 (December 2026).
 \bibitem{Korobov} N. M. Korobov,
 \emph{Number-Theoretic Methods in Approximate Analysis},
 Gosudarstv. Izdat. Fiz.-Mat. Lit., Moscow, 1963.
