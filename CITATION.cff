@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "Fixed-Denominator Dedekind Sums: Limit Laws, First Moment, and Lean 4 Formalization"
 message: "If you use these manuscripts, the Lean 4 formalization, or the verification code, please cite this repository."
 type: software
-version: 1.0.0
+version: 1.0.1
 date-released: 2026-12-30
 repository-code: "https://github.com/zxc676767/fixed-denominator-dedekind-sums"
 url: "https://github.com/zxc676767/fixed-denominator-dedekind-sums"
