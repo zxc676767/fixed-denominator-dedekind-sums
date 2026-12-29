@@ -1,5 +1,9 @@
 # Fixed-Denominator Dedekind Sums: Limit Laws, First Moment, and Lean 4 Formalization
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25764505.svg)](https://doi.org/10.5281/zenodo.25764505)
+[![License: Apache-2.0](https://img.shields.io/badge/Code%20%26%20Lean-Apache--2.0-blue.svg)](LICENSE)
+[![License: CC BY 4.0](https://img.shields.io/badge/Manuscripts-CC%20BY%204.0-lightgrey.svg)](manuscripts/LICENSE)
+
 This repository contains two companion articles on the distribution and moment asymptotics of classical Dedekind sums and continued-fraction partial quotients at a prescribed denominator, together with a complete, axiom-audited Lean 4 formalization of the all-modulus limit laws and their applications, as well as exact finite verification scripts.
 
 ## Manuscripts
@@ -72,4 +76,8 @@ python code/typical_scale.py --draws 12000 32 128 512
 
 ## Citation and Archiving
 
-The initial public release of the manuscripts and Lean 4 formalization was published to this repository on **December 10, 2026** (commit `965e447`). Citation and Zenodo archiving metadata are provided in [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json). Release archives, compiled PDFs, arXiv source packages, and SHA-256 checksums are attached to the [GitHub Releases](https://github.com/zxc676767/fixed-denominator-dedekind-sums/releases).
+- **Zenodo Archival DOI (all versions):** [10.5281/zenodo.25764505](https://doi.org/10.5281/zenodo.25764505)
+- **Zenodo Version `v1.0.1` DOI:** [10.5281/zenodo.25764506](https://doi.org/10.5281/zenodo.25764506) ([record page](https://zenodo.org/records/25764506))
+- **Initial public GitHub release:** December 10, 2026 (commit `965e447`).
+
+Citation and Zenodo archiving metadata are provided in [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json). Release archives, compiled PDFs, arXiv source packages, and SHA-256 checksums are attached to the [GitHub Releases](https://github.com/zxc676767/fixed-denominator-dedekind-sums/releases).

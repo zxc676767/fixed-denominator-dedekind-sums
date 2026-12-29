@@ -3,6 +3,7 @@ title: "Fixed-Denominator Dedekind Sums: Limit Laws, First Moment, and Lean 4 Fo
 message: "If you use these manuscripts, the Lean 4 formalization, or the verification code, please cite this repository."
 type: software
 version: 1.0.1
+doi: 10.5281/zenodo.25764505
 date-released: 2026-12-30
 repository-code: "https://github.com/zxc676767/fixed-denominator-dedekind-sums"
 url: "https://github.com/zxc676767/fixed-denominator-dedekind-sums"
