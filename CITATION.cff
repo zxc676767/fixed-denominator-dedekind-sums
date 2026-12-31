@@ -11,6 +11,7 @@ license: Apache-2.0
 authors:
   - family-names: "Du"
     given-names: "Ruixin"
+    email: "ruixindu2-c@my.cityu.edu.hk"
 keywords:
   - Dedekind sums
   - continued fractions

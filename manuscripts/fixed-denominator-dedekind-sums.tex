@@ -37,6 +37,7 @@
 \begin{document}
 \title[Dedekind sums at a fixed denominator]{A Cauchy law for Dedekind sums\\at a fixed denominator}
 \author{Ruixin Du}
+\email{ruixindu2-c@my.cityu.edu.hk}
 \date{December 2026}
 \subjclass[2020]{Primary 11F20, 11K50. Secondary 11B30, 11K38, 65C05.}
 \keywords{Dedekind sums, continued fractions, Cauchy distribution, Poisson limit,
@@ -1400,9 +1401,14 @@ martingale estimate for the small digits; the formal proof derives the
 corresponding bounds directly on continued-fraction cylinders.
 
 \begin{samepage}
-The sources use Lean~4.24.0 with pinned \code{mathlib4}. To build and run
-the acceptance checks, execute the following commands in the repository's
-\code{lean} directory:
+The complete Lean~4.24.0 formalization (with pinned \code{mathlib4}) and
+verification scripts are publicly available at the repository
+\begin{quote}\small
+\url{https://github.com/zxc676767/fixed-denominator-dedekind-sums}
+\end{quote}
+(Zenodo archive: \source{https://doi.org/10.5281/zenodo.25764505}{doi:10.5281/zenodo.25764505}).
+To build and run the acceptance checks, execute the following commands in
+the repository's \code{lean} directory:
 \begin{quote}\small
 \begin{verbatim}
 lake exe cache get
